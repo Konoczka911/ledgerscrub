@@ -1,6 +1,6 @@
 # Project State — LedgerScrub
 
-**Current Phase:** Phase 1 Complete -> Starting Phase 2 (Core Product Engine)
+**Current Phase:** Phase 2 Complete -> Starting Phase 3 (Conversion UI, Demo Pro Paywall & Programmatic SEO)
 **Product:** LedgerScrub (`https://ledgerscrub.app` placeholder canonical base)
 **Tagline:** Private bank & payment CSV cleaner for QuickBooks, Xero & Wave — 100% in your browser.
 **Repository:** `/home/kono/Desktop/Everything` (branch `main`)

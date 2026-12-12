@@ -15,12 +15,12 @@
 - [x] Commit Phase 1
 
 ## Phase 2: Core Product Engine
-- [ ] Build `src/lib/entitlements.ts` and `src/lib/storage.ts`
-- [ ] Build CSV parser, date parser, amount parser, column detector, normalizer, exporters
-- [ ] Build realistic sample datasets (10 presets including multi-file merge) & default rules
-- [ ] Build interactive `<Workbench />` above the fold
-- [ ] Write Vitest unit tests covering all engine modules and entitlements
-- [ ] Verify 100% unit tests + typecheck + lint + build and commit Phase 2
+- [x] Build `src/lib/entitlements.ts` and `src/lib/storage.ts`
+- [x] Build CSV parser, date parser, amount parser, column detector, normalizer, exporters
+- [x] Build realistic sample datasets (10 presets including multi-file merge) & default rules
+- [x] Build interactive `<Workbench />` above the fold
+- [x] Write Vitest unit tests covering all engine modules and entitlements
+- [x] Verify 100% unit tests + typecheck + lint + build and commit Phase 2
 
 ## Phase 3: Conversion UI, Demo Pro Paywall & Programmatic SEO
 - [ ] Build Header, UpgradeModal (`Activate Demo Pro (Test Mode)`), PricingSection, FaqSection, Footer
