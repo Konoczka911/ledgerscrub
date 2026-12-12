@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chase Bank CSV to Xero Converter — Clean ACH &amp; Debit Noise | LedgerScrub</title>
+    <meta name="description" content="Convert Chase Business Checking CSV downloads into Xero Bank CSVs. Strip POS DEBIT / ACH WEB prefixes, clean check numbers, and deduplicate overlapping exports." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Chase Bank CSV to Xero Converter — Clean ACH &amp; Debit Noise | LedgerScrub" />
+    <meta property="og:description" content="Convert Chase Business Checking CSV downloads into Xero Bank CSVs. Strip POS DEBIT / ACH WEB prefixes, clean check numbers, and deduplicate overlapping exports." />
+    <meta property="og:image" content="https://konoczka911.github.io/ledgerscrub/og-image.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/ledgerscrub/favicon.svg" />
+    <script type="module" crossorigin src="/ledgerscrub/assets/index-CpHF47d-.js"></script>
+    <link rel="stylesheet" crossorigin href="/ledgerscrub/assets/index-B9CU0XCy.css">
+      <link rel="canonical" href="https://konoczka911.github.io/ledgerscrub/converters/chase-bank-to-xero" />
+    <meta property="og:url" content="https://konoczka911.github.io/ledgerscrub/converters/chase-bank-to-xero" />
+    <script type="application/ld+json" data-ledgerscrub-jsonld="true">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"LedgerScrub","applicationCategory":"BusinessApplication","operatingSystem":"Any (Browser-based)","url":"https://konoczka911.github.io/ledgerscrub/converters/chase-bank-to-xero","description":"Convert Chase Business Checking CSV downloads into Xero Bank CSVs. Strip POS DEBIT / ACH WEB prefixes, clean check numbers, and deduplicate overlapping exports.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why clean Chase CSVs before importing into Xero?","acceptedAnswer":{"@type":"Answer","text":"Chase adds raw prefixes like POS DEBIT and DEBIT CARD PURCHASE that clutter vendor payees, plus Xero requires *Date and *Amount columns."}},{"@type":"Question","name":"Can I merge two overlapping Chase monthly exports?","acceptedAnswer":{"@type":"Answer","text":"Yes. Drop both monthly CSVs at once and Remove Duplicates automatically eliminates overlapping border transactions."}},{"@type":"Question","name":"What if Chase signs appear flipped?","acceptedAnswer":{"@type":"Answer","text":"Use the Invert +/- Signs toggle to flip inflows and outflows before export."}},{"@type":"Question","name":"Are check numbers preserved?","acceptedAnswer":{"@type":"Answer","text":"Yes. Chase Check or Slip # maps to the Reference column."}}]}]}</script>
+  </head>
+  <body class="bg-slate-50 text-slate-900 antialiased">
+    <div id="root"></div>
+  </body>
+</html>

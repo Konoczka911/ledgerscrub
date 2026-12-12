@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Revolut Business CSV to QuickBooks Converter — Clean Card &amp; FX Rows | LedgerScrub</title>
+    <meta name="description" content="Convert Revolut Business CSV statements into clean QuickBooks Online import files. Strip card prefixes, skip PENDING holds, and fix ISO timestamps locally." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Revolut Business CSV to QuickBooks Converter — Clean Card &amp; FX Rows | LedgerScrub" />
+    <meta property="og:description" content="Convert Revolut Business CSV statements into clean QuickBooks Online import files. Strip card prefixes, skip PENDING holds, and fix ISO timestamps locally." />
+    <meta property="og:image" content="https://konoczka911.github.io/ledgerscrub/og-image.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/ledgerscrub/favicon.svg" />
+    <script type="module" crossorigin src="/ledgerscrub/assets/index-CpHF47d-.js"></script>
+    <link rel="stylesheet" crossorigin href="/ledgerscrub/assets/index-B9CU0XCy.css">
+      <link rel="canonical" href="https://konoczka911.github.io/ledgerscrub/converters/revolut-to-quickbooks" />
+    <meta property="og:url" content="https://konoczka911.github.io/ledgerscrub/converters/revolut-to-quickbooks" />
+    <script type="application/ld+json" data-ledgerscrub-jsonld="true">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"LedgerScrub","applicationCategory":"BusinessApplication","operatingSystem":"Any (Browser-based)","url":"https://konoczka911.github.io/ledgerscrub/converters/revolut-to-quickbooks","description":"Convert Revolut Business CSV statements into clean QuickBooks Online import files. Strip card prefixes, skip PENDING holds, and fix ISO timestamps locally.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does LedgerScrub handle Revolut PENDING transactions?","acceptedAnswer":{"@type":"Answer","text":"Revolut exports include a State column with COMPLETED and PENDING rows. LedgerScrub automatically skips PENDING rows when Skip Pending/Failed is active."}},{"@type":"Question","name":"Which Revolut date column is used?","acceptedAnswer":{"@type":"Answer","text":"LedgerScrub prioritizes Completed Date (and falls back cleanly if remapped in Column Mapping Override)."}},{"@type":"Question","name":"Does it clean card payment descriptions?","acceptedAnswer":{"@type":"Answer","text":"Yes. Clean Bank Noise removes prefixes like SQ * and POS DEBIT while keeping the actual vendor name."}},{"@type":"Question","name":"Can I export Revolut statements for Xero or Wave instead?","acceptedAnswer":{"@type":"Answer","text":"Yes. Switch the target format selector to Xero Bank CSV or Wave CSV anytime."}}]}]}</script>
+  </head>
+  <body class="bg-slate-50 text-slate-900 antialiased">
+    <div id="root"></div>
+  </body>
+</html>
