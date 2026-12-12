@@ -1,7 +1,22 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { Footer } from './components/Footer';
+import { Header } from './components/Header';
 import { UpgradeModal } from './components/UpgradeModal';
-import { Workbench } from './components/Workbench';
 import { getEntitlementState, setDemoProMode, type EntitlementState } from './lib/entitlements';
+import { ConverterPage } from './pages/ConverterPage';
+import { HomePage } from './pages/HomePage';
+import { LegalPage } from './pages/LegalPage';
+
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (!hash) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [pathname, hash]);
+  return null;
+}
 
 export function App() {
   const [entitlement, setEntitlement] = useState<EntitlementState>(() => getEntitlementState());
@@ -18,34 +33,44 @@ export function App() {
   };
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">LedgerScrub</h1>
-          <p className="mt-1 text-slate-600">
-            Private bank &amp; payment CSV cleaner for QuickBooks, Xero &amp; Wave — 100% in your
-            browser.
-          </p>
+    <BrowserRouter>
+      <ScrollToTop />
+      <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+        <Header entitlement={entitlement} onOpenUpgrade={() => handleOpenUpgrade()} />
+
+        <div className="flex-1">
+          <Routes>
+            <Route
+              path="/"
+              element={<HomePage entitlement={entitlement} onOpenUpgrade={handleOpenUpgrade} />}
+            />
+            <Route
+              path="/converters/:slug"
+              element={
+                <ConverterPage entitlement={entitlement} onOpenUpgrade={handleOpenUpgrade} />
+              }
+            />
+            <Route path="/privacy" element={<LegalPage kind="privacy" />} />
+            <Route path="/terms" element={<LegalPage kind="terms" />} />
+            <Route path="/refund-policy" element={<LegalPage kind="refund-policy" />} />
+            <Route
+              path="*"
+              element={<HomePage entitlement={entitlement} onOpenUpgrade={handleOpenUpgrade} />}
+            />
+          </Routes>
         </div>
-        <button
-          type="button"
-          onClick={() => handleOpenUpgrade()}
-          className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50"
-        >
-          {entitlement.plan === 'pro' ? 'Demo Pro Active' : 'Free Plan · Upgrade'}
-        </button>
+
+        <Footer />
+
+        <UpgradeModal
+          isOpen={upgradeOpen}
+          onClose={() => setUpgradeOpen(false)}
+          entitlement={entitlement}
+          onToggleDemoPro={handleToggleDemoPro}
+          triggerReason={upgradeReason}
+        />
       </div>
-
-      <Workbench entitlement={entitlement} onOpenUpgrade={handleOpenUpgrade} />
-
-      <UpgradeModal
-        isOpen={upgradeOpen}
-        onClose={() => setUpgradeOpen(false)}
-        entitlement={entitlement}
-        onToggleDemoPro={handleToggleDemoPro}
-        triggerReason={upgradeReason}
-      />
-    </main>
+    </BrowserRouter>
   );
 }
 

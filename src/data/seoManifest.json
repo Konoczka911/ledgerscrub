@@ -1,0 +1,373 @@
+{
+  "siteUrl": "https://ledgerscrub.app",
+  "siteName": "LedgerScrub",
+  "converters": [
+    {
+      "slug": "stripe-to-quickbooks",
+      "badgeLabel": "Stripe -> QuickBooks",
+      "title": "Stripe CSV to QuickBooks Converter — Clean Fees & Refunds Locally | LedgerScrub",
+      "metaDescription": "Convert Stripe balance & payout CSV exports into QuickBooks Online 3-Column or 4-Column CSVs. Split Stripe fees, strip duplicate rows, and reconcile in your browser.",
+      "h1": "Stripe CSV to QuickBooks Online Converter",
+      "subtitle": "Turn raw Stripe Balance Transaction CSV exports into clean QuickBooks-ready rows with automatic fee splitting and duplicate removal — zero server uploads.",
+      "samplePresetId": "stripe-balance",
+      "targetFormat": "quickbooks-3col",
+      "datePreference": "iso",
+      "importSteps": [
+        "In Stripe Dashboard, go to Balances -> Transactions -> Export and download all columns as CSV.",
+        "Drop the Stripe CSV into LedgerScrub above (or click Load Realistic Example to preview). Enable Split Processor Fees to isolate Stripe fees as separate expense lines.",
+        "Download the QuickBooks Online CSV, then in QuickBooks go to Transactions -> Bank Transactions -> Upload from file and map Date, Description, and Amount."
+      ],
+      "faqs": [
+        {
+          "q": "Does LedgerScrub split Stripe processing fees from gross charges?",
+          "a": "Yes. Enabling Split Processor Fees creates a paired negative expense row categorized as Merchant Processing Fees so your gross sales and fee expenses match your net Stripe deposit."
+        },
+        {
+          "q": "What date format does QuickBooks Online expect?",
+          "a": "QuickBooks Online expects MM/DD/YYYY dates for US accounts. LedgerScrub automatically converts Stripe UTC timestamps (YYYY-MM-DD HH:MM:SS) into clean MM/DD/YYYY strings."
+        },
+        {
+          "q": "Are my Stripe customer emails or revenue numbers uploaded anywhere?",
+          "a": "Never. All CSV parsing and conversion happens strictly inside your browser tab with zero network transmission."
+        },
+        {
+          "q": "How does LedgerScrub handle Stripe refunds and pending rows?",
+          "a": "Pending or failed transactions are skipped automatically when Skip Pending/Failed is checked, while refunds remain negative outflows so net cash flow reconciles accurately."
+        }
+      ],
+      "relatedSlugs": ["paypal-to-quickbooks", "shopify-payouts-to-xero", "square-to-quickbooks"]
+    },
+    {
+      "slug": "wise-to-xero",
+      "badgeLabel": "Wise -> Xero",
+      "title": "Wise CSV to Xero Bank Statement Converter — Exact *Date & *Amount | LedgerScrub",
+      "metaDescription": "Convert Wise Business EUR/GBP/USD statement CSVs into Xero's exact *Date, *Amount, Payee, Description, Reference format with zero manual Excel cleanup.",
+      "h1": "Wise CSV to Xero Bank Statement Converter",
+      "subtitle": "Automatically format Wise Business statement exports with Xero's mandatory *Date and *Amount headers, clean DD/MM/YYYY dates, and preserved payment references.",
+      "samplePresetId": "wise-eu",
+      "targetFormat": "xero-bank",
+      "datePreference": "eu",
+      "importSteps": [
+        "Export your Wise currency balance statement in CSV format from Wise Business.",
+        "Drop the CSV into LedgerScrub and choose Xero Bank Statement CSV as the target format.",
+        "In Xero, open Accounting -> Bank Accounts -> Manage Account -> Import a Statement and upload the generated CSV."
+      ],
+      "faqs": [
+        {
+          "q": "Why does Xero reject raw Wise CSV exports?",
+          "a": "Wise exports include running balances, mixed references, and DD-MM-YYYY or DD/MM/YYYY headers that don't match Xero's required *Date and *Amount columns. LedgerScrub outputs Xero's exact 6-column template."
+        },
+        {
+          "q": "Does it preserve TransferWise IDs and Payment References?",
+          "a": "Yes. LedgerScrub maps TransferWise ID or Payment Reference into Xero's Reference column for fast bank rule matching."
+        },
+        {
+          "q": "Can I clean multi-month Wise statements together?",
+          "a": "Yes. Pro supports dropping multiple monthly Wise CSVs and automatically deduplicating overlapping border dates."
+        },
+        {
+          "q": "Does LedgerScrub work for EUR, GBP, and USD Wise balances?",
+          "a": "Yes. Currency labels are preserved in the reconciliation summary and Clean ISO exports."
+        }
+      ],
+      "relatedSlugs": ["revolut-to-quickbooks", "european-csv-decimal-converter", "chase-bank-to-xero"]
+    },
+    {
+      "slug": "paypal-to-quickbooks",
+      "badgeLabel": "PayPal -> QuickBooks",
+      "title": "PayPal Activity CSV to QuickBooks Converter — Split Gross & Fees | LedgerScrub",
+      "metaDescription": "Clean PayPal Activity CSV exports for QuickBooks Online. Automatically skip pending holds, normalize US/EU currency formatting, and separate PayPal fees.",
+      "h1": "PayPal CSV to QuickBooks Online Converter",
+      "subtitle": "Convert noisy PayPal Activity exports (Gross, Fee, Net, Pending holds) into clean QuickBooks 3-Column or 4-Column CSVs in seconds.",
+      "samplePresetId": "paypal-activity",
+      "targetFormat": "quickbooks-3col",
+      "datePreference": "us",
+      "importSteps": [
+        "In PayPal, open Activity -> All Reports -> Activity Download and export Completed transactions as CSV.",
+        "Load the CSV in LedgerScrub. Skip Pending/Failed removes uncaptured holds automatically.",
+        "Export for QuickBooks 3-Col or 4-Col (Credit/Debit) and import into your PayPal clearing account in QuickBooks Online."
+      ],
+      "faqs": [
+        {
+          "q": "Why do PayPal CSVs break QuickBooks imports?",
+          "a": "PayPal exports contain dozens of columns, currency hold rows, comma-formatted quoted numbers like \"1,250.00\", and combined Gross/Fee/Net columns."
+        },
+        {
+          "q": "Can I separate PayPal fees for accurate expense tracking?",
+          "a": "Yes. Turn on Split Processor Fees (Pro) to generate a matching negative fee line for every PayPal fee."
+        },
+        {
+          "q": "Are Pending authorizations filtered out?",
+          "a": "Yes. With Skip Pending/Failed enabled, pending PayPal holds are excluded so they don't pollute reconciled balances."
+        },
+        {
+          "q": "Should I use QuickBooks 3-Column or 4-Column?",
+          "a": "QuickBooks Online supports both. Choose 3-Col for a single signed Amount column, or 4-Col (Pro) if your bookkeeper prefers separate Credit and Debit columns."
+        }
+      ],
+      "relatedSlugs": ["stripe-to-quickbooks", "square-to-quickbooks", "revolut-to-quickbooks"]
+    },
+    {
+      "slug": "revolut-to-quickbooks",
+      "badgeLabel": "Revolut -> QuickBooks",
+      "title": "Revolut Business CSV to QuickBooks Converter — Clean Card & FX Rows | LedgerScrub",
+      "metaDescription": "Convert Revolut Business CSV statements into clean QuickBooks Online import files. Strip card prefixes, skip PENDING holds, and fix ISO timestamps locally.",
+      "h1": "Revolut Business CSV to QuickBooks Converter",
+      "subtitle": "Clean Revolut Business exports by stripping card prefixes, filtering PENDING authorizations, and formatting timestamps for QuickBooks Online.",
+      "samplePresetId": "revolut-business",
+      "targetFormat": "quickbooks-3col",
+      "datePreference": "iso",
+      "importSteps": [
+        "Export your Revolut Business account statement as CSV from the Statements tab.",
+        "Upload into LedgerScrub to automatically ignore PENDING transactions and clean merchant prefixes like SQ *.",
+        "Download the QuickBooks CSV and upload it via QuickBooks Bank Transactions."
+      ],
+      "faqs": [
+        {
+          "q": "How does LedgerScrub handle Revolut PENDING transactions?",
+          "a": "Revolut exports include a State column with COMPLETED and PENDING rows. LedgerScrub automatically skips PENDING rows when Skip Pending/Failed is active."
+        },
+        {
+          "q": "Which Revolut date column is used?",
+          "a": "LedgerScrub prioritizes Completed Date (and falls back cleanly if remapped in Column Mapping Override)."
+        },
+        {
+          "q": "Does it clean card payment descriptions?",
+          "a": "Yes. Clean Bank Noise removes prefixes like SQ * and POS DEBIT while keeping the actual vendor name."
+        },
+        {
+          "q": "Can I export Revolut statements for Xero or Wave instead?",
+          "a": "Yes. Switch the target format selector to Xero Bank CSV or Wave CSV anytime."
+        }
+      ],
+      "relatedSlugs": ["wise-to-xero", "mercury-to-xero", "european-csv-decimal-converter"]
+    },
+    {
+      "slug": "mercury-to-xero",
+      "badgeLabel": "Mercury -> Xero",
+      "title": "Mercury Bank CSV to Xero Converter — Clean ACH & Wire Descriptions | LedgerScrub",
+      "metaDescription": "Convert Mercury business checking CSV exports into Xero Bank Statement CSVs. Strip raw ACH bank strings, preserve references, and normalize dates locally.",
+      "h1": "Mercury Bank CSV to Xero Converter",
+      "subtitle": "Turn Mercury checking exports into clean Xero Bank CSVs with readable merchant names, preserved references, and exact *Date/*Amount headers.",
+      "samplePresetId": "mercury-checking",
+      "targetFormat": "xero-bank",
+      "datePreference": "us",
+      "importSteps": [
+        "Download your Mercury account transactions as CSV from the Transactions page.",
+        "Load into LedgerScrub and select Xero Bank Statement CSV.",
+        "Import the resulting CSV directly into your Mercury bank feed in Xero."
+      ],
+      "faqs": [
+        {
+          "q": "Does LedgerScrub clean noisy Mercury ACH bank strings?",
+          "a": "Yes. Prefixes like ACH DEBIT, ACH WEB, and CARD 4821* are stripped cleanly while preserving vendor names."
+        },
+        {
+          "q": "Are Mercury references and notes kept?",
+          "a": "Yes. Mercury Reference IDs map directly into Xero's Reference column."
+        },
+        {
+          "q": "What if my Mercury export has Failed or Cancelled transfers?",
+          "a": "Skip Pending/Failed excludes cancelled or failed statuses automatically."
+        },
+        {
+          "q": "Is my startup's banking data kept private?",
+          "a": "100%. Everything executes locally in your browser without server uploads or API tokens."
+        }
+      ],
+      "relatedSlugs": ["chase-bank-to-xero", "wise-to-xero", "merge-bank-csv-statements"]
+    },
+    {
+      "slug": "shopify-payouts-to-xero",
+      "badgeLabel": "Shopify -> Xero",
+      "title": "Shopify Payouts CSV to Xero Converter — Split Sales & Shopify Fees | LedgerScrub",
+      "metaDescription": "Format Shopify Payments payout CSV exports for Xero. Separate gross order charges, refunds, and Shopify processing fees without expensive sync apps.",
+      "h1": "Shopify Payouts CSV to Xero Converter",
+      "subtitle": "Convert Shopify Payments payout transaction CSVs into clean Xero Bank CSVs with optional fee splitting and Payout ID references.",
+      "samplePresetId": "shopify-payouts",
+      "targetFormat": "xero-bank",
+      "datePreference": "iso",
+      "importSteps": [
+        "In Shopify Admin, open Finances -> Payouts -> Export transactions to CSV.",
+        "Drop the CSV into LedgerScrub and optionally enable Split Processor Fees to create dedicated Shopify fee expense lines.",
+        "Import the formatted Xero Bank CSV into your Shopify clearing account."
+      ],
+      "faqs": [
+        {
+          "q": "Why convert Shopify Payout CSVs instead of paying $39/mo for a sync app?",
+          "a": "For stores doing weekly or monthly bookkeeping catch-up, a 10-second browser CSV clean saves hundreds per year with zero OAuth permissions."
+        },
+        {
+          "q": "Does LedgerScrub keep Shopify Payout IDs?",
+          "a": "Yes. Payout IDs map to the Reference column so you can match deposits against your checking account."
+        },
+        {
+          "q": "How are Shopify refunds handled?",
+          "a": "Refund rows remain negative outflows so your gross sales and net payouts reconcile to the penny."
+        },
+        {
+          "q": "Can I also export Shopify payouts to QuickBooks Online?",
+          "a": "Yes. Choose QuickBooks 3-Col or 4-Col at the top of the workbench."
+        }
+      ],
+      "relatedSlugs": ["stripe-to-quickbooks", "square-to-quickbooks", "paypal-to-quickbooks"]
+    },
+    {
+      "slug": "square-to-quickbooks",
+      "badgeLabel": "Square -> QuickBooks",
+      "title": "Square Transactions CSV to QuickBooks Converter — Gross, Fees & Net | LedgerScrub",
+      "metaDescription": "Convert Square POS transaction CSV exports into QuickBooks Online CSVs. Split Square card processing fees, handle refunds, and clean dates locally.",
+      "h1": "Square Transactions CSV to QuickBooks Converter",
+      "subtitle": "Prepare Square POS sales exports for QuickBooks Online with accurate Gross Sales, fee splitting, and MM/DD/YYYY formatting.",
+      "samplePresetId": "square-pos",
+      "targetFormat": "quickbooks-3col",
+      "datePreference": "us",
+      "importSteps": [
+        "Export your Transactions CSV from Square Dashboard -> Transactions -> Export.",
+        "Load into LedgerScrub and toggle Split Processor Fees if you track Square card fees separately.",
+        "Download the QuickBooks 3-Col or 4-Col CSV and upload into QuickBooks Online."
+      ],
+      "faqs": [
+        {
+          "q": "Does Square export Gross Sales and Fees in separate columns?",
+          "a": "Yes. LedgerScrub detects Square's Gross Sales and Fees columns automatically."
+        },
+        {
+          "q": "How does fee splitting affect my net deposit?",
+          "a": "Gross Sales minus the split Processing Fee row equals your exact Net Total deposited by Square."
+        },
+        {
+          "q": "Can I invert signs if my bank feed imports backwards?",
+          "a": "Yes. Toggle Invert +/- Signs in one click before downloading."
+        },
+        {
+          "q": "Does this work for multiple Square locations?",
+          "a": "Yes. Pro allows merging multiple location CSVs into one clean export."
+        }
+      ],
+      "relatedSlugs": ["stripe-to-quickbooks", "paypal-to-quickbooks", "shopify-payouts-to-xero"]
+    },
+    {
+      "slug": "chase-bank-to-xero",
+      "badgeLabel": "Chase -> Xero",
+      "title": "Chase Bank CSV to Xero Converter — Clean ACH & Debit Noise | LedgerScrub",
+      "metaDescription": "Convert Chase Business Checking CSV downloads into Xero Bank CSVs. Strip POS DEBIT / ACH WEB prefixes, clean check numbers, and deduplicate overlapping exports.",
+      "h1": "Chase Bank CSV to Xero Bank Converter",
+      "subtitle": "Clean Chase Business Checking CSVs for Xero by stripping noisy ACH/POS prefixes and formatting exact *Date and *Amount headers.",
+      "samplePresetId": "chase-checking",
+      "targetFormat": "xero-bank",
+      "datePreference": "us",
+      "importSteps": [
+        "Download your Chase checking activity as a CSV file from Chase Business Online.",
+        "Drop it into LedgerScrub to automatically strip POS DEBIT and ACH WEB noise.",
+        "Download the Xero Bank Statement CSV and upload it into Xero."
+      ],
+      "faqs": [
+        {
+          "q": "Why clean Chase CSVs before importing into Xero?",
+          "a": "Chase adds raw prefixes like POS DEBIT and DEBIT CARD PURCHASE that clutter vendor payees, plus Xero requires *Date and *Amount columns."
+        },
+        {
+          "q": "Can I merge two overlapping Chase monthly exports?",
+          "a": "Yes. Drop both monthly CSVs (Pro) and Remove Duplicates automatically eliminates overlapping border transactions."
+        },
+        {
+          "q": "What if Chase signs appear flipped?",
+          "a": "Use the Invert +/- Signs toggle to flip inflows and outflows before export."
+        },
+        {
+          "q": "Are check numbers preserved?",
+          "a": "Yes. Chase Check or Slip # maps to the Reference column."
+        }
+      ],
+      "relatedSlugs": ["merge-bank-csv-statements", "mercury-to-xero", "wise-to-xero"]
+    },
+    {
+      "slug": "european-csv-decimal-converter",
+      "badgeLabel": "EU Semicolon -> US/Xero",
+      "title": "European Semicolon & Comma Decimal CSV Converter for QuickBooks & Xero | LedgerScrub",
+      "metaDescription": "Fix European bank CSVs with semicolons (;), comma decimals (1.234,56 €), and DD.MM.YYYY dates for QuickBooks Online, Xero, and Wave in your browser.",
+      "h1": "European Semicolon & Comma Decimal CSV Converter",
+      "subtitle": "Automatically parse semicolon-delimited EU bank exports, comma decimals (1.234,56 €), accounting parentheses, and DD.MM.YYYY dates into clean accounting CSVs.",
+      "samplePresetId": "european-semicolon",
+      "targetFormat": "clean-iso",
+      "datePreference": "eu",
+      "importSteps": [
+        "Export your European bank statement (Sparkasse, N26, ING, Qonto, Bunq, or SEPA bank) as CSV.",
+        "Drop the file into LedgerScrub — semicolon delimiters, € symbols, comma decimals, and split Paid Out / Paid In columns are detected automatically.",
+        "Export clean dot-decimal CSVs for QuickBooks Online, Xero, Wave, or ISO spreadsheets."
+      ],
+      "faqs": [
+        {
+          "q": "Does LedgerScrub fix semicolon-delimited European CSVs?",
+          "a": "Yes. Delimiter detection automatically recognizes comma, semicolon, tab, and pipe files without asking you to change OS locale settings."
+        },
+        {
+          "q": "How are numbers like 1.234,56 € or (142,50 €) parsed?",
+          "a": "Dot thousands separators and comma decimals are converted cleanly into standard accounting decimals (1234.56 and -142.50)."
+        },
+        {
+          "q": "Does it support split Debit / Credit or Paid Out / Paid In columns?",
+          "a": "Yes. LedgerScrub detects split outflow/inflow columns and unifies or splits them accurately."
+        },
+        {
+          "q": "What happens to DD.MM.YYYY dates?",
+          "a": "Dot-separated European dates are validated strictly against calendar bounds and converted to MM/DD/YYYY (QuickBooks), DD/MM/YYYY (Xero), or YYYY-MM-DD (Wave/ISO)."
+        }
+      ],
+      "relatedSlugs": ["wise-to-xero", "revolut-to-quickbooks", "merge-bank-csv-statements"]
+    },
+    {
+      "slug": "merge-bank-csv-statements",
+      "badgeLabel": "Merge & Deduplicate",
+      "title": "Merge Multiple Bank CSV Statements & Remove Duplicates Locally | LedgerScrub",
+      "metaDescription": "Combine multiple monthly bank, Stripe, or card CSV statements into one chronological ledger and strip overlapping duplicate rows — 100% locally in your browser.",
+      "h1": "Merge Multiple Bank CSVs & Deduplicate",
+      "subtitle": "Combine overlapping monthly bank statements, catch duplicate boundary transactions automatically, sort chronologically, and export one clean accounting CSV.",
+      "samplePresetId": "multi-file-merge",
+      "targetFormat": "quickbooks-3col",
+      "datePreference": "auto",
+      "importSteps": [
+        "Click Load Realistic Example to inspect two overlapping monthly Chase CSV statements, or drop multiple CSV files (Pro).",
+        "Verify the Duplicates Caught KPI and inspect flagged rows under the Duplicates tab.",
+        "Download one merged, deduplicated CSV sorted chronologically for QuickBooks, Xero, or Wave."
+      ],
+      "faqs": [
+        {
+          "q": "How does cross-file duplicate detection work?",
+          "a": "LedgerScrub computes a deterministic fingerprint from normalized ISO date, exact integer cents, cleaned description, and reference ID to strip overlapping transactions."
+        },
+        {
+          "q": "Can I inspect which rows were flagged as duplicates?",
+          "a": "Yes. Click the Duplicates tab above the preview table to verify every duplicate row before exporting."
+        },
+        {
+          "q": "What if two files have slightly different date orders?",
+          "a": "All merged transactions are normalized to ISO dates and sorted chronologically (Newest First or Oldest First)."
+        },
+        {
+          "q": "Is there a server upload limit when merging large CSVs?",
+          "a": "No server is involved. Everything runs locally in your browser memory."
+        }
+      ],
+      "relatedSlugs": ["chase-bank-to-xero", "mercury-to-xero", "european-csv-decimal-converter"]
+    }
+  ],
+  "legal": [
+    {
+      "slug": "privacy",
+      "title": "Privacy Policy | LedgerScrub",
+      "metaDescription": "LedgerScrub processes all bank, Stripe, Wise, PayPal, and accounting CSV files 100% locally in your browser with zero server uploads."
+    },
+    {
+      "slug": "terms",
+      "title": "Terms of Service | LedgerScrub",
+      "metaDescription": "Terms of Service for using LedgerScrub client-side CSV cleaning and accounting formatting tools."
+    },
+    {
+      "slug": "refund-policy",
+      "title": "14-Day Refund Policy | LedgerScrub",
+      "metaDescription": "Simple 14-day no-questions-asked refund policy for LedgerScrub Pro one-time lifetime passes."
+    }
+  ]
+}

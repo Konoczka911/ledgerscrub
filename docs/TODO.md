@@ -23,11 +23,11 @@
 - [x] Verify 100% unit tests + typecheck + lint + build and commit Phase 2
 
 ## Phase 3: Conversion UI, Demo Pro Paywall & Programmatic SEO
-- [ ] Build Header, UpgradeModal (`Activate Demo Pro (Test Mode)`), PricingSection, FaqSection, Footer
-- [ ] Build HomePage & Legal pages (`/privacy`, `/terms`, `/refund-policy`)
-- [ ] Build 10 Programmatic SEO converter pages with unique metadata + JSON-LD (`SoftwareApplication` + `FAQPage`)
-- [ ] Upgrade `scripts/generate-seo-assets.mjs` to generate static HTML per route, `robots.txt`, and `sitemap.xml`
-- [ ] Verify build & commit Phase 3
+- [x] Build Header, UpgradeModal (`Activate Demo Pro (Test Mode)`), PricingSection, FaqSection, Footer
+- [x] Build HomePage & Legal pages (`/privacy`, `/terms`, `/refund-policy`)
+- [x] Build 10 Programmatic SEO converter pages with unique metadata + JSON-LD (`SoftwareApplication` + `FAQPage`)
+- [x] Upgrade `scripts/generate-seo-assets.mjs` to generate static HTML per route, `robots.txt`, and `sitemap.xml`
+- [x] Verify build & commit Phase 3
 
 ## Phase 4: Ruthless QA & Live Browser Verification
 - [ ] Write Playwright E2E suite for Desktop (`1440x900`) and Mobile (`390x844`)
