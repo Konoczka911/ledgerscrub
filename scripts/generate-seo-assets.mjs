@@ -70,12 +70,15 @@ function injectHeadTags(baseHtml, routeMeta) {
     /<meta\s+property="og:description"[\s\S]*?content="[^"]*"[\s\S]*?\/>/i,
     `<meta property="og:description" content="${escapeHtml(routeMeta.metaDescription)}" />`,
   );
+  html = html.replace(
+    /<meta\s+property="og:image"\s+content="[^"]*"\s*\/>/i,
+    `<meta property="og:image" content="${escapeHtml(`${siteUrl}/og-image.svg`)}" />`,
+  );
 
   const jsonLdTag = buildJsonLd(routeMeta);
   const extraHead = [
     `<link rel="canonical" href="${escapeHtml(routeMeta.canonicalUrl)}" />`,
     `<meta property="og:url" content="${escapeHtml(routeMeta.canonicalUrl)}" />`,
-    `<meta property="og:image" content="${escapeHtml(`${siteUrl}/og-image.svg`)}" />`,
     jsonLdTag,
   ]
     .filter(Boolean)
@@ -106,14 +109,17 @@ ${allRoutes
 </urlset>
 `;
 
-fs.mkdirSync(publicDir, { recursive: true });
-fs.writeFileSync(path.join(publicDir, 'robots.txt'), robotsTxt, 'utf-8');
-fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemapXml, 'utf-8');
+if (process.env.SKIP_PUBLIC_SEO_WRITE !== '1') {
+  fs.mkdirSync(publicDir, { recursive: true });
+  fs.writeFileSync(path.join(publicDir, 'robots.txt'), robotsTxt, 'utf-8');
+  fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemapXml, 'utf-8');
+}
 
 if (fs.existsSync(distDir)) {
   const baseIndexPath = path.join(distDir, 'index.html');
   const baseHtml = fs.readFileSync(baseIndexPath, 'utf-8');
 
+  fs.writeFileSync(path.join(distDir, '.nojekyll'), '', 'utf-8');
   fs.writeFileSync(path.join(distDir, 'robots.txt'), robotsTxt, 'utf-8');
   fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
 
@@ -126,6 +132,7 @@ if (fs.existsSync(distDir)) {
     includeSoftware: true,
   });
   fs.writeFileSync(baseIndexPath, homeHtml, 'utf-8');
+  fs.writeFileSync(path.join(distDir, '404.html'), homeHtml, 'utf-8');
 
   for (const conv of manifest.converters) {
     const outDir = path.join(distDir, 'converters', conv.slug);

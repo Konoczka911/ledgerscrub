@@ -11,9 +11,14 @@ import { LegalPage } from './pages/LegalPage';
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
-    if (!hash) {
-      window.scrollTo({ top: 0, behavior: 'auto' });
+    if (hash) {
+      const targetId = hash.slice(1);
+      requestAnimationFrame(() => {
+        document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
+      });
+      return;
     }
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }, [pathname, hash]);
   return null;
 }
@@ -32,8 +37,11 @@ export function App() {
     setEntitlement(setDemoProMode(enabled));
   };
 
+  const rawBase = import.meta.env.BASE_URL || '/';
+  const routerBase = rawBase !== '/' && rawBase.endsWith('/') ? rawBase.slice(0, -1) : rawBase;
+
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={routerBase}>
       <ScrollToTop />
       <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
         <Header entitlement={entitlement} onOpenUpgrade={() => handleOpenUpgrade()} />

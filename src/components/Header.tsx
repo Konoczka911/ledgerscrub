@@ -31,15 +31,15 @@ export function Header({ entitlement, onOpenUpgrade }: HeaderProps) {
 
         {/* Desktop Nav */}
         <nav className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
-          <a href="/#converters" className="hover:text-slate-900">
+          <Link to="/#converters" className="hover:text-slate-900">
             Converters
-          </a>
-          <a href="/#pricing" className="hover:text-slate-900">
+          </Link>
+          <Link to="/#pricing" className="hover:text-slate-900">
             Pricing
-          </a>
-          <a href="/#faq" className="hover:text-slate-900">
+          </Link>
+          <Link to="/#faq" className="hover:text-slate-900">
             FAQ
-          </a>
+          </Link>
         </nav>
 
         <div className="flex items-center gap-2">
@@ -83,27 +83,27 @@ export function Header({ entitlement, onOpenUpgrade }: HeaderProps) {
       {mobileMenuOpen && (
         <div className="border-t border-slate-200 bg-white px-4 py-3 md:hidden">
           <div className="flex flex-col gap-2 text-sm font-medium text-slate-700">
-            <a
-              href="/#converters"
+            <Link
+              to="/#converters"
               onClick={() => setMobileMenuOpen(false)}
               className="rounded-md px-2 py-1.5 hover:bg-slate-100"
             >
               Converters (10 Platforms)
-            </a>
-            <a
-              href="/#pricing"
+            </Link>
+            <Link
+              to="/#pricing"
               onClick={() => setMobileMenuOpen(false)}
               className="rounded-md px-2 py-1.5 hover:bg-slate-100"
             >
               Pricing ($19 One-Time)
-            </a>
-            <a
-              href="/#faq"
+            </Link>
+            <Link
+              to="/#faq"
               onClick={() => setMobileMenuOpen(false)}
               className="rounded-md px-2 py-1.5 hover:bg-slate-100"
             >
               FAQ
-            </a>
+            </Link>
           </div>
         </div>
       )}

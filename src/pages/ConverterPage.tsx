@@ -53,9 +53,9 @@ export function ConverterPage({ entitlement, onOpenUpgrade }: ConverterPageProps
             Home
           </Link>
           <span>/</span>
-          <a href="/#converters" className="hover:text-slate-900 hover:underline">
+          <Link to="/#converters" className="hover:text-slate-900 hover:underline">
             Converters
-          </a>
+          </Link>
           <span>/</span>
           <span className="font-semibold text-slate-700">{converter.badgeLabel}</span>
         </div>

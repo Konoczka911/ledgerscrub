@@ -37,15 +37,20 @@ export function SeoHead({
   includeSoftwareSchema = true,
 }: SeoHeadProps) {
   useEffect(() => {
+    const envSiteUrl = import.meta.env.VITE_SITE_URL;
+    const baseSiteUrl =
+      typeof envSiteUrl === 'string' && envSiteUrl.trim().length > 0
+        ? envSiteUrl.trim().replace(/\/$/, '')
+        : SITE_URL;
     const cleanPath = path.startsWith('/') ? path : `/${path}`;
-    const canonicalUrl = `${SITE_URL}${cleanPath === '/' ? '' : cleanPath}`;
+    const canonicalUrl = `${baseSiteUrl}${cleanPath === '/' ? '' : cleanPath}`;
 
     document.title = title;
     upsertMeta('name', 'description', description);
     upsertMeta('property', 'og:title', title);
     upsertMeta('property', 'og:description', description);
     upsertMeta('property', 'og:url', canonicalUrl);
-    upsertMeta('property', 'og:image', `${SITE_URL}/og-image.svg`);
+    upsertMeta('property', 'og:image', `${baseSiteUrl}/og-image.svg`);
     upsertMeta('property', 'og:type', 'website');
     upsertMeta('name', 'twitter:card', 'summary_large_image');
     upsertCanonical(canonicalUrl);
