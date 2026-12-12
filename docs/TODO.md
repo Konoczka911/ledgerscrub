@@ -8,11 +8,11 @@
 - [x] Commit Phase 0
 
 ## Phase 1: Architecture & Initial Scaffold
-- [ ] Configure `package.json`, TypeScript strict configs, Vite, Vitest, Playwright, ESLint 9
-- [ ] Create `.gitignore`, `index.html`, `public/favicon.svg`, `scripts/generate-seo-assets.mjs`
-- [ ] Create `README.md` and `/docs/VERIFICATION_LOG.md`
-- [ ] Verify `npm run typecheck`, `npm run lint`, `npm run build`
-- [ ] Commit Phase 1
+- [x] Configure `package.json`, TypeScript strict configs, Vite, Vitest, Playwright, ESLint 9
+- [x] Create `.gitignore`, `index.html`, `public/favicon.svg`, `scripts/generate-seo-assets.mjs`
+- [x] Create `README.md` and `/docs/VERIFICATION_LOG.md`
+- [x] Verify `npm run typecheck`, `npm run lint`, `npm run build`
+- [x] Commit Phase 1
 
 ## Phase 2: Core Product Engine
 - [ ] Build `src/lib/entitlements.ts` and `src/lib/storage.ts`
