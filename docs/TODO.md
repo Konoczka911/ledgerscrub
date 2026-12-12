@@ -36,6 +36,6 @@
 - [x] Record complete outputs in `/docs/VERIFICATION_LOG.md` and commit Phase 4
 
 ## Phase 5: Founder Handoff & Zero-Budget Growth Kit
-- [ ] Create `/growth/LAUNCH_KIT.md` (English)
-- [ ] Create `/docs/TEST_AND_NEXT_STEPS.md` (Russian)
-- [ ] Finalize docs & Definition of Done verification, commit Phase 5
+- [x] Create `/growth/LAUNCH_KIT.md` (English)
+- [x] Create `/docs/TEST_AND_NEXT_STEPS.md` (Russian)
+- [x] Finalize docs & Definition of Done verification, commit Phase 5
