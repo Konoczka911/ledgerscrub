@@ -30,10 +30,10 @@
 - [x] Verify build & commit Phase 3
 
 ## Phase 4: Ruthless QA & Live Browser Verification
-- [ ] Write Playwright E2E suite for Desktop (`1440x900`) and Mobile (`390x844`)
-- [ ] Run `typecheck`, `lint`, `test`, `build`, `test:e2e`
-- [ ] Run live browser subagent visual & functional QA on production preview
-- [ ] Record complete outputs in `/docs/VERIFICATION_LOG.md` and commit Phase 4
+- [x] Write Playwright E2E suite for Desktop (`1440x900`) and Mobile (`390x844`)
+- [x] Run `typecheck`, `lint`, `test`, `build`, `test:e2e`
+- [x] Run live browser subagent visual & functional QA on production preview
+- [x] Record complete outputs in `/docs/VERIFICATION_LOG.md` and commit Phase 4
 
 ## Phase 5: Founder Handoff & Zero-Budget Growth Kit
 - [ ] Create `/growth/LAUNCH_KIT.md` (English)
