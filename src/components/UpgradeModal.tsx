@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, KeyRound, ShieldCheck, Sparkles, X } from 'lucide-react';
 import {
   PRO_PRICE_LABEL,
   getCheckoutUrl,
+  isDemoProAvailable,
   verifyLicenseKey,
   type EntitlementState,
 } from '../lib/entitlements';
@@ -12,6 +13,7 @@ interface UpgradeModalProps {
   onClose: () => void;
   entitlement: EntitlementState;
   onToggleDemoPro: (enabled: boolean) => void;
+  onLicenseActivated: (nextState: EntitlementState) => void;
   triggerReason?: string;
 }
 
@@ -28,13 +30,31 @@ export function UpgradeModal({
   onClose,
   entitlement,
   onToggleDemoPro,
+  onLicenseActivated,
   triggerReason,
 }: UpgradeModalProps) {
   const [checkoutMessage, setCheckoutMessage] = useState<string | null>(null);
   const [licenseKey, setLicenseKey] = useState('');
   const [licenseFeedback, setLicenseFeedback] = useState<string | null>(null);
+  const [verifyingLicense, setVerifyingLicense] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setCheckoutMessage(null);
+    setLicenseFeedback(null);
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
+
+  const showDemoPro = isDemoProAvailable();
 
   const handleCheckout = () => {
     const url = getCheckoutUrl(window.location.href);
@@ -49,8 +69,16 @@ export function UpgradeModal({
 
   const handleVerifyLicense = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await verifyLicenseKey(licenseKey);
-    setLicenseFeedback(res.reason ?? 'License check complete.');
+    setVerifyingLicense(true);
+    try {
+      const res = await verifyLicenseKey(licenseKey);
+      setLicenseFeedback(res.reason ?? 'License check complete.');
+      if (res.valid && res.state) {
+        onLicenseActivated(res.state);
+      }
+    } finally {
+      setVerifyingLicense(false);
+    }
   };
 
   return (
@@ -59,6 +87,11 @@ export function UpgradeModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="upgrade-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          onClose();
+        }
+      }}
     >
       <div className="relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
         <button
@@ -101,41 +134,43 @@ export function UpgradeModal({
           ))}
         </ul>
 
-        {/* Demo Pro Mode Toggle */}
-        <div className="mt-5 rounded-xl border-2 border-emerald-200 bg-emerald-50/70 p-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <div className="text-sm font-semibold text-slate-900">
-                Activate Demo Pro (Test Mode)
+        {/* Demo Pro Mode Toggle (shown in local/test mode or ?demo=1) */}
+        {showDemoPro && (
+          <div className="mt-5 rounded-xl border-2 border-emerald-200 bg-emerald-50/70 p-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <div className="text-sm font-semibold text-slate-900">
+                  Activate Demo Pro (Test Mode)
+                </div>
+                <p className="text-xs text-slate-600">
+                  Test all Pro formats, unlimited rows, fee splitting, and batch merge locally with
+                  no payment required.
+                </p>
               </div>
-              <p className="text-xs text-slate-600">
-                Test all Pro formats, unlimited rows, fee splitting, and batch merge locally with no
-                payment required.
-              </p>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={entitlement.demoProEnabled}
+                data-testid="demo-pro-toggle"
+                onClick={() => onToggleDemoPro(!entitlement.demoProEnabled)}
+                className={`inline-flex shrink-0 items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition ${
+                  entitlement.demoProEnabled
+                    ? 'bg-emerald-700 text-white hover:bg-emerald-800'
+                    : 'bg-slate-900 text-white hover:bg-slate-800'
+                }`}
+              >
+                {entitlement.demoProEnabled ? 'Demo Pro Active (Turn Off)' : 'Activate Demo Pro'}
+              </button>
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={entitlement.demoProEnabled}
-              data-testid="demo-pro-toggle"
-              onClick={() => onToggleDemoPro(!entitlement.demoProEnabled)}
-              className={`inline-flex shrink-0 items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition ${
-                entitlement.demoProEnabled
-                  ? 'bg-emerald-700 text-white hover:bg-emerald-800'
-                  : 'bg-slate-900 text-white hover:bg-slate-800'
-              }`}
-            >
-              {entitlement.demoProEnabled ? 'Demo Pro Active (Turn Off)' : 'Activate Demo Pro'}
-            </button>
           </div>
-        </div>
+        )}
 
-        {/* Deferred Billing Checkout Hook */}
+        {/* Checkout Button */}
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
           <button
             type="button"
             onClick={handleCheckout}
-            className="flex-1 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-50"
+            className="flex-1 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
           >
             Continue to Checkout ({PRO_PRICE_LABEL})
           </button>
@@ -155,7 +190,7 @@ export function UpgradeModal({
         )}
 
         {/* License Key Hook */}
-        <form onSubmit={handleVerifyLicense} className="mt-4 border-t border-slate-200 pt-4">
+        <form onSubmit={(e) => void handleVerifyLicense(e)} className="mt-4 border-t border-slate-200 pt-4">
           <label
             htmlFor="license-key-input"
             className="flex items-center gap-1.5 text-xs font-medium text-slate-600"
@@ -174,9 +209,10 @@ export function UpgradeModal({
             />
             <button
               type="submit"
-              className="shrink-0 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              disabled={verifyingLicense}
+              className="shrink-0 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
             >
-              Verify Key
+              {verifyingLicense ? 'Checking...' : 'Verify Key'}
             </button>
           </div>
           {licenseFeedback && <p className="mt-1.5 text-xs text-slate-600">{licenseFeedback}</p>}

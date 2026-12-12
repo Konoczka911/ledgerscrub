@@ -12,12 +12,14 @@ import {
   Lock,
   Plus,
   RotateCcw,
+  Search,
   Shield,
   SlidersHorizontal,
   Sparkles,
   Trash2,
   Undo2,
   Upload,
+  X,
 } from 'lucide-react';
 import { DEFAULT_CATEGORIZATION_RULES } from '../data/defaultRules';
 import { SAMPLE_PRESETS, type SamplePresetId } from '../data/sampleDatasets';
@@ -63,7 +65,7 @@ interface WorkbenchProps {
   enableAutoSave?: boolean;
 }
 
-type PreviewTab = 'all' | 'valid' | 'fees' | 'duplicates' | 'warnings';
+type PreviewTab = 'all' | 'valid' | 'fees' | 'duplicates' | 'warnings' | 'csv';
 
 const MAPPING_FIELDS: Array<{ key: keyof ColumnMapping; label: string }> = [
   { key: 'date', label: 'Date Column' },
@@ -141,6 +143,7 @@ export function Workbench({
   const [undoStack, setUndoStack] = useState<WorkspaceUndoState[]>([]);
   const [selectedSampleId, setSelectedSampleId] = useState<SamplePresetId>(initialPresetId);
   const [activeTab, setActiveTab] = useState<PreviewTab>('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [isDragging, setIsDragging] = useState(false);
   const [showPasteBox, setShowPasteBox] = useState(false);
   const [pasteText, setPasteText] = useState('');
@@ -453,18 +456,30 @@ export function Workbench({
   };
 
   const visibleTransactions = useMemo(() => {
-    switch (activeTab) {
-      case 'valid':
-        return result.transactions;
-      case 'fees':
-        return result.transactions.filter((tx) => tx.isFeeSplit || tx.feeCents > 0);
-      case 'duplicates':
-        return result.allAnnotatedTransactions.filter((tx) => tx.isDuplicate);
-      case 'all':
-      default:
-        return result.transactions;
+    let base = result.transactions;
+    if (activeTab === 'fees') {
+      base = result.transactions.filter((tx) => tx.isFeeSplit || tx.feeCents > 0);
+    } else if (activeTab === 'duplicates') {
+      base = result.allAnnotatedTransactions.filter((tx) => tx.isDuplicate);
     }
-  }, [activeTab, result]);
+
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return base;
+
+    return base.filter(
+      (tx) =>
+        tx.description.toLowerCase().includes(q) ||
+        tx.payee.toLowerCase().includes(q) ||
+        tx.category.toLowerCase().includes(q) ||
+        tx.reference.toLowerCase().includes(q),
+    );
+  }, [activeTab, result, searchQuery]);
+
+  const rawCsvPreview = useMemo(() => {
+    if (files.length === 0 || result.transactions.length === 0) return null;
+    const maxRows = isPro ? undefined : FREE_ROW_LIMIT;
+    return exportTransactions(result, effectiveExportFormat, { maxRows });
+  }, [files.length, result, effectiveExportFormat, isPro]);
 
   const isTruncatedForFree = !isPro && result.transactions.length > FREE_ROW_LIMIT;
 
@@ -1101,53 +1116,118 @@ export function Workbench({
               </div>
             )}
 
-            {/* Preview Filter Tabs */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap gap-1.5">
-                {(
-                  [
-                    { id: 'all', label: `All (${result.transactions.length})` },
-                    { id: 'valid', label: `Clean (${result.transactions.length})` },
-                    {
-                      id: 'fees',
-                      label: `Fees (${
-                        result.transactions.filter((t) => t.isFeeSplit || t.feeCents > 0).length
-                      })`,
-                    },
-                    {
-                      id: 'duplicates',
-                      label: `Duplicates (${result.summary.duplicatesFound})`,
-                    },
-                    {
-                      id: 'warnings',
-                      label: `Warnings (${result.issues.length})`,
-                    },
-                  ] as const
-                ).map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                      activeTab === tab.id
-                        ? 'bg-slate-900 text-white'
-                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
+            {/* Preview Filter Tabs + Live Search */}
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      { id: 'all', label: `All (${result.transactions.length})` },
+                      { id: 'valid', label: `Clean (${result.transactions.length})` },
+                      {
+                        id: 'fees',
+                        label: `Fees (${
+                          result.transactions.filter((t) => t.isFeeSplit || t.feeCents > 0).length
+                        })`,
+                      },
+                      {
+                        id: 'duplicates',
+                        label: `Duplicates (${result.summary.duplicatesFound})`,
+                      },
+                      {
+                        id: 'warnings',
+                        label: `Warnings (${result.issues.length})`,
+                      },
+                      {
+                        id: 'csv',
+                        label: 'CSV Output',
+                      },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      data-testid={tab.id === 'csv' ? 'tab-csv-output' : `tab-${tab.id}`}
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                        activeTab === tab.id
+                          ? 'bg-slate-900 text-white'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {Object.entries(result.summary.currencyBreakdown).map(([currency, count]) => (
+                    <span
+                      key={currency}
+                      className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700"
+                    >
+                      {currency}: {count}
+                    </span>
+                  ))}
+                  {result.summary.dateRange.start && (
+                    <span className="font-mono text-xs text-slate-500">
+                      Range: {result.summary.dateRange.start} → {result.summary.dateRange.end}
+                    </span>
+                  )}
+                </div>
               </div>
 
-              {result.summary.dateRange.start && (
-                <span className="font-mono text-xs text-slate-500">
-                  Range: {result.summary.dateRange.start} → {result.summary.dateRange.end}
-                </span>
+              {activeTab !== 'warnings' && activeTab !== 'csv' && (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="relative min-w-0 flex-1 sm:max-w-sm">
+                    <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="text"
+                      data-testid="tx-search-input"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Filter by description, payee, category, or ref..."
+                      className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pr-8 pl-8 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
+                    />
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        aria-label="Clear search filter"
+                        onClick={() => setSearchQuery('')}
+                        className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-slate-700"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                  {searchQuery && (
+                    <span data-testid="tx-search-count" className="text-xs font-medium text-slate-600">
+                      Showing {visibleTransactions.length} matching rows
+                    </span>
+                  )}
+                </div>
               )}
             </div>
 
-            {/* Table or Warnings List */}
-            {activeTab === 'warnings' ? (
+            {/* Table, Warnings List, or Exact CSV Output Preview */}
+            {activeTab === 'csv' ? (
+              <div className="rounded-xl border border-slate-200 bg-slate-950 p-4 text-slate-100">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2 text-xs text-slate-300">
+                  <span>
+                    Exact {EXPORT_FORMATS.find((f) => f.id === effectiveExportFormat)?.name} payload
+                    ({rawCsvPreview?.exportedRows ?? 0} data rows
+                    {rawCsvPreview?.truncated ? `, capped at Free limit ${FREE_ROW_LIMIT}` : ''})
+                  </span>
+                  <span className="font-mono text-emerald-400">{rawCsvPreview?.filename}</span>
+                </div>
+                <pre
+                  data-testid="csv-output-preview"
+                  className="max-h-80 overflow-auto font-mono text-xs leading-relaxed text-slate-200"
+                >
+                  {rawCsvPreview?.csv ?? 'No rows ready for export.'}
+                </pre>
+              </div>
+            ) : activeTab === 'warnings' ? (
               result.issues.length === 0 ? (
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-6 text-center text-sm text-emerald-800">
                   Zero parsing warnings! Every active row normalized cleanly.

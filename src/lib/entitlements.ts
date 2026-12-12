@@ -20,7 +20,14 @@ export interface EntitlementState {
   activatedAt?: string;
 }
 
+export interface LicenseVerifyConfig {
+  lemonValidation?: boolean;
+  verifyUrl?: string;
+  fetchImpl?: typeof fetch;
+}
+
 const ENTITLEMENT_STORAGE_KEY = 'ledgerscrub.entitlement.v1';
+const LEMON_VALIDATE_ENDPOINT = 'https://api.lemonsqueezy.com/v1/licenses/validate';
 
 const PRO_FORMATS = new Set<ExportFormatId>(['xero-bank', 'quickbooks-4col', 'wave']);
 
@@ -30,6 +37,25 @@ let memoryFallback: EntitlementState = {
   source: 'default',
   demoProEnabled: false,
 };
+
+function getEnvString(key: string): string {
+  try {
+    const env = (import.meta as { env?: Record<string, string | boolean | undefined> }).env;
+    const value = env?.[key];
+    return typeof value === 'string' ? value.trim() : '';
+  } catch {
+    return '';
+  }
+}
+
+function isDevEnvironment(): boolean {
+  try {
+    const env = (import.meta as { env?: Record<string, string | boolean | undefined> }).env;
+    return env?.DEV === true;
+  } catch {
+    return false;
+  }
+}
 
 function readStorage(): EntitlementState | null {
   if (typeof window === 'undefined' || !window.localStorage) {
@@ -43,7 +69,7 @@ function readStorage(): EntitlementState | null {
       return {
         plan: 'pro',
         source: parsed.source === 'license' ? 'license' : 'demo',
-        demoProEnabled: Boolean(parsed.demoProEnabled ?? true),
+        demoProEnabled: parsed.source === 'license' ? false : Boolean(parsed.demoProEnabled ?? true),
         activatedAt: parsed.activatedAt,
       };
     }
@@ -90,11 +116,39 @@ export function setDemoProMode(enabled: boolean): EntitlementState {
   return next;
 }
 
+export function activateLicenseState(licenseKey: string): EntitlementState {
+  void licenseKey;
+  const next: EntitlementState = {
+    plan: 'pro',
+    source: 'license',
+    demoProEnabled: false,
+    activatedAt: new Date().toISOString(),
+  };
+  writeStorage(next);
+  return next;
+}
+
+export function isDemoProAvailable(checkoutUrlOverride?: string): boolean {
+  const checkoutUrl = checkoutUrlOverride ?? getEnvString('VITE_CHECKOUT_URL');
+  if (!checkoutUrl) {
+    return true;
+  }
+  if (isDevEnvironment()) {
+    return true;
+  }
+  if (getEntitlementState().demoProEnabled) {
+    return true;
+  }
+  if (typeof window !== 'undefined' && window.location.search.includes('demo=1')) {
+    return true;
+  }
+  return false;
+}
+
 export function canUseFeature(state: EntitlementState, feature: ProFeature): boolean {
   if (state.plan === 'pro') {
     return true;
   }
-  // Free users do not have access to any ProFeature
   void feature;
   return false;
 }
@@ -104,9 +158,9 @@ export function isProFormat(format: ExportFormatId): boolean {
 }
 
 // ADAPTER HOOK: Lemon Squeezy / Paddle / Stripe
-// Replace this URL builder with your hosted checkout URL or create-checkout endpoint.
-export function getCheckoutUrl(redirectUrl?: string): string | null {
-  const baseCheckoutUrl: string = ''; // e.g., import.meta.env.VITE_CHECKOUT_URL ?? ''
+// Set VITE_CHECKOUT_URL in your hosting environment (Cloudflare Pages / Vercel) to enable live checkout.
+export function getCheckoutUrl(redirectUrl?: string, checkoutUrlOverride?: string): string | null {
+  const baseCheckoutUrl = checkoutUrlOverride ?? getEnvString('VITE_CHECKOUT_URL');
   if (!baseCheckoutUrl) {
     return null;
   }
@@ -118,17 +172,67 @@ export function getCheckoutUrl(redirectUrl?: string): string | null {
 }
 
 // ADAPTER HOOK: Lemon Squeezy / Paddle / Stripe
-// Connect this function to a serverless license verification endpoint (Cloudflare Worker / Vercel Function).
+// Set VITE_LEMON_LICENSE_VALIDATION=true for browser-direct Lemon Squeezy validation,
+// or set VITE_LICENSE_VERIFY_URL to your custom Cloudflare Worker / Vercel Function.
 export async function verifyLicenseKey(
   licenseKey: string,
+  config: LicenseVerifyConfig = {},
 ): Promise<{ valid: boolean; reason?: string; state?: EntitlementState }> {
   const trimmed = licenseKey.trim();
   if (!trimmed) {
     return { valid: false, reason: 'Enter a license key to verify.' };
   }
-  return {
-    valid: false,
-    reason:
-      'Live billing is deferred in this local MVP build. Enable Demo Pro Mode below to test all Pro features.',
-  };
+
+  const useLemon = config.lemonValidation ?? getEnvString('VITE_LEMON_LICENSE_VALIDATION') === 'true';
+  const customVerifyUrl = config.verifyUrl ?? getEnvString('VITE_LICENSE_VERIFY_URL');
+  const fetchFn = config.fetchImpl ?? (typeof fetch !== 'undefined' ? fetch : undefined);
+
+  if (!useLemon && !customVerifyUrl) {
+    return {
+      valid: false,
+      reason:
+        'Live billing is deferred in this local MVP build. Enable Demo Pro Mode below to test all Pro features.',
+    };
+  }
+
+  if (!fetchFn) {
+    return { valid: false, reason: 'Network fetch is unavailable in this environment.' };
+  }
+
+  try {
+    if (customVerifyUrl) {
+      const response = await fetchFn(customVerifyUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ licenseKey: trimmed }),
+      });
+      const payload = (await response.json()) as { valid?: boolean; error?: string };
+      if (response.ok && payload.valid === true) {
+        const state = activateLicenseState(trimmed);
+        return { valid: true, reason: 'License key activated! Pro features unlocked.', state };
+      }
+      return { valid: false, reason: payload.error || 'Invalid or expired license key.' };
+    }
+
+    const body = new URLSearchParams({ license_key: trimmed });
+    const response = await fetchFn(LEMON_VALIDATE_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: body.toString(),
+    });
+    const payload = (await response.json()) as { valid?: boolean; error?: string };
+    if (response.ok && payload.valid === true) {
+      const state = activateLicenseState(trimmed);
+      return { valid: true, reason: 'License key activated! Pro features unlocked.', state };
+    }
+    return { valid: false, reason: payload.error || 'Invalid or expired license key.' };
+  } catch {
+    return {
+      valid: false,
+      reason: 'Could not reach license server. Please check your connection and try again.',
+    };
+  }
 }

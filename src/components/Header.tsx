@@ -56,7 +56,9 @@ export function Header({ entitlement, onOpenUpgrade }: HeaderProps) {
             {isPro ? (
               <>
                 <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                <span>Demo Pro Active</span>
+                <span>
+                  {entitlement.source === 'license' ? 'Pro Active' : 'Demo Pro Active'}
+                </span>
               </>
             ) : (
               <>

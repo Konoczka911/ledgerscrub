@@ -45,7 +45,9 @@ export function SeoHead({
     upsertMeta('property', 'og:title', title);
     upsertMeta('property', 'og:description', description);
     upsertMeta('property', 'og:url', canonicalUrl);
+    upsertMeta('property', 'og:image', `${SITE_URL}/og-image.svg`);
     upsertMeta('property', 'og:type', 'website');
+    upsertMeta('name', 'twitter:card', 'summary_large_image');
     upsertCanonical(canonicalUrl);
 
     const existingJsonLd = document.head.querySelector<HTMLScriptElement>(

@@ -62,6 +62,17 @@ test.describe('LedgerScrub E2E Suite', () => {
     await expect(page.getByTestId('free-limit-banner')).toBeVisible();
     await assertNoHorizontalOverflow(page);
 
+    // Free live search filtering
+    const searchInput = page.getByTestId('tx-search-input');
+    await searchInput.fill('Northwind');
+    await expect(page.getByTestId('tx-search-count')).toContainText('1 matching rows');
+    await page.getByRole('button', { name: 'Clear search filter' }).click();
+
+    // Free CSV Output tab shows exact QuickBooks 3-Col headers and 25-row notice
+    await page.getByTestId('tab-csv-output').click();
+    await expect(page.getByTestId('csv-output-preview')).toContainText('Date,Description,Amount');
+    await page.getByTestId('tab-all').click();
+
     // Free download should export exact QuickBooks 3-Col CSV capped at 25 data rows (26 lines)
     const freeDownloadPromise = page.waitForEvent('download');
     await page.getByTestId('download-csv-btn').click();
@@ -73,7 +84,13 @@ test.describe('LedgerScrub E2E Suite', () => {
     expect(freeLines[0]).toBe('Date,Description,Amount');
     expect(freeLines).toHaveLength(26);
 
-    // Clicking locked Pro format opens Upgrade Modal
+    // Clicking locked Pro format opens Upgrade Modal; verify Escape closes it cleanly
+    await page.getByTestId('format-btn-xero-bank').click();
+    await expect(page.getByTestId('demo-pro-toggle')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('demo-pro-toggle')).toHaveCount(0);
+
+    // Re-open Upgrade Modal and activate Demo Pro
     await page.getByTestId('format-btn-xero-bank').click();
     const demoToggle = page.getByTestId('demo-pro-toggle');
     await expect(demoToggle).toBeVisible();
@@ -88,6 +105,12 @@ test.describe('LedgerScrub E2E Suite', () => {
     await page.getByTestId('format-btn-xero-bank').click();
     await page.getByTestId('toggle-splitFees').click();
     await expect(page.getByTestId('kpi-valid-count')).toHaveText('58');
+
+    await page.getByTestId('tab-csv-output').click();
+    await expect(page.getByTestId('csv-output-preview')).toContainText(
+      '*Date,*Amount,Payee,Description,Reference,Check Number',
+    );
+    await page.getByTestId('tab-all').click();
 
     const proDownloadPromise = page.waitForEvent('download');
     await page.getByTestId('download-csv-btn').click();

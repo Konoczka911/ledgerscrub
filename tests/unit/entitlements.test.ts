@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   FREE_ROW_LIMIT,
+  activateLicenseState,
   canUseFeature,
+  getCheckoutUrl,
   getEntitlementState,
+  isDemoProAvailable,
   isProFormat,
   setDemoProMode,
   verifyLicenseKey,
@@ -45,11 +48,56 @@ describe('entitlements', () => {
     expect(isProFormat('wave')).toBe(true);
   });
 
-  it('handles deferred license verification gracefully', async () => {
+  it('handles deferred license verification and checkout availability gracefully', async () => {
+    setDemoProMode(false);
+    expect(isDemoProAvailable('')).toBe(true);
+    expect(getCheckoutUrl('https://ledgerscrub.app', '')).toBeNull();
+    expect(getCheckoutUrl('https://ledgerscrub.app', 'https://store.lemonsqueezy.com/buy/123')).toContain(
+      'https://store.lemonsqueezy.com/buy/123?checkout',
+    );
+
     const emptyRes = await verifyLicenseKey('');
     expect(emptyRes.valid).toBe(false);
     const deferredRes = await verifyLicenseKey('TEST-KEY-123');
     expect(deferredRes.valid).toBe(false);
     expect(deferredRes.reason).toContain('Demo Pro Mode');
+  });
+
+  it('validates Lemon Squeezy and custom license endpoints cleanly', async () => {
+    setDemoProMode(false);
+
+    const mockLemonOk = (async () =>
+      ({
+        ok: true,
+        json: async () => ({ valid: true }),
+      }) as Response) as typeof fetch;
+
+    const okRes = await verifyLicenseKey('LSCRUB-VALID-123', {
+      lemonValidation: true,
+      fetchImpl: mockLemonOk,
+    });
+    expect(okRes.valid).toBe(true);
+    expect(okRes.state?.plan).toBe('pro');
+    expect(okRes.state?.source).toBe('license');
+    expect(getEntitlementState().source).toBe('license');
+
+    setDemoProMode(false);
+    const mockCustomBad = (async () =>
+      ({
+        ok: false,
+        json: async () => ({ valid: false, error: 'License revoked' }),
+      }) as Response) as typeof fetch;
+
+    const badRes = await verifyLicenseKey('BAD-KEY', {
+      verifyUrl: 'https://verify.example.com',
+      fetchImpl: mockCustomBad,
+    });
+    expect(badRes.valid).toBe(false);
+    expect(badRes.reason).toBe('License revoked');
+
+    const manual = activateLicenseState('MANUAL-KEY');
+    expect(manual.plan).toBe('pro');
+    expect(manual.source).toBe('license');
+    setDemoProMode(false);
   });
 });

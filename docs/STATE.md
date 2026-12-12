@@ -23,7 +23,7 @@
 ## Verification Summary
 - `npm run typecheck`: 0 errors
 - `npm run lint`: 0 errors
-- `npm run test` (Vitest): 6 files, 28/28 tests passing
-- `npm run build`: clean production build + 14 static SEO routes & sitemap
-- `npm run test:e2e` (Playwright Desktop + Mobile): 6/6 passing, 0 console/network errors
+- `npm run test` (Vitest): 6 files, 29/29 tests passing
+- `npm run build`: clean production build + 14 static SEO routes, `og-image.svg`, & sitemap
+- `npm run test:e2e` (Playwright Desktop + Mobile): 6/6 passing (with live search, CSV Output preview, Escape modal close), 0 console/network errors
 - Live browser visual QA: verified Desktop 1440x900 and Mobile 390x844 with 0 issues

@@ -7,7 +7,8 @@ const publicDir = path.resolve(rootDir, 'public');
 const manifestPath = path.resolve(rootDir, 'src', 'data', 'seoManifest.json');
 
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
-const siteUrl = manifest.siteUrl.replace(/\/$/, '');
+const rawSiteUrl = process.env.SITE_URL?.trim() || manifest.siteUrl;
+const siteUrl = rawSiteUrl.replace(/\/$/, '');
 
 function escapeHtml(value) {
   return String(value)
@@ -74,6 +75,7 @@ function injectHeadTags(baseHtml, routeMeta) {
   const extraHead = [
     `<link rel="canonical" href="${escapeHtml(routeMeta.canonicalUrl)}" />`,
     `<meta property="og:url" content="${escapeHtml(routeMeta.canonicalUrl)}" />`,
+    `<meta property="og:image" content="${escapeHtml(`${siteUrl}/og-image.svg`)}" />`,
     jsonLdTag,
   ]
     .filter(Boolean)

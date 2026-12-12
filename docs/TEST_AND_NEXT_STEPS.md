@@ -63,21 +63,20 @@ npm run test:e2e
 
 ---
 
-## 3. Куда подключать реальные платежи, контакты и домен (позже за 10 минут)
+## 3. Куда подключать реальные платежи, контакты и домен (без правки кода, за 10 минут)
 
-Весь платёжный слой изолирован и не мешает работе приложения:
+Весь платёжный слой уже настроен на переменные окружения (см. `.env.example`), поэтому при деплое на Cloudflare Pages или Vercel **код менять не нужно**:
 
-1. **Ссылка на оплату и проверка лицензионного ключа:**
-   - Файл: `src/lib/entitlements.ts`
-   - Найдите комментарии `// ADAPTER HOOK: Lemon Squeezy / Paddle / Stripe`:
-     - Функция `getCheckoutUrl(redirectUrl)` (строка ~106): вставьте URL вашего продукта из Lemon Squeezy / Paddle / Stripe Checkout (или переменную `import.meta.env.VITE_CHECKOUT_URL`).
-     - Функция `verifyLicenseKey(licenseKey)` (строка ~120): подключите `fetch()` к вашему Cloudflare Worker / Vercel Function, который валидирует ключ через API Lemon Squeezy / Paddle и при успехе сохраняет `{ plan: 'pro', source: 'license', demoProEnabled: false }`.
-2. **UI модального окна оплаты:**
-   - Файл: `src/components/UpgradeModal.tsx` — обработчики `handleCheckout()` и `handleVerifyLicense()`. Перед публикацией можно убрать или оставить скрытой тестовую кнопку `Demo Pro` (например, показывать её только при `?demo=1` или `import.meta.env.DEV`).
-3. **Юридические реквизиты и email:**
+1. **Подключение приёма оплат ($0 абонплата) через Lemon Squeezy:**
+   - Создайте бесплатный аккаунт на **Lemon Squeezy** (или **Gumroad** / **Paddle**) — абонплаты нет, комиссия берётся только с успешной продажи.
+   - В Lemon Squeezy создайте продукт `LedgerScrub Pro — Lifetime Pass` за `$19` и включите генерацию **License Keys** (выдаётся покупателю автоматически после оплаты).
+   - В настройках хостинга (Cloudflare Pages / Vercel → Environment Variables) добавьте всего две переменные и пересоберите сайт:
+     - `VITE_CHECKOUT_URL` — ссылка на покупку вашего продукта (как только эта переменная задана, тестовый тумблер `Demo Pro` автоматически скрывается от обычных покупателей, но остаётся доступен вам по адресу `?demo=1`).
+     - `VITE_LEMON_LICENSE_VALIDATION=true` — включает мгновенную проверку лицензионных ключей прямо из браузера покупателя через официальный публичный API Lemon Squeezy (см. `src/lib/entitlements.ts` и `src/components/UpgradeModal.tsx`).
+2. **Юридические реквизиты и email:**
    - Файл: `src/pages/LegalPage.tsx` — замените плейсхолдеры `[YOUR_BRAND]` и `[CONTACT_EMAIL]` на название вашей компании/ИП и рабочий email поддержки.
-4. **Домен для SEO (`canonical`, `sitemap.xml`, `robots.txt`):**
-   - Файл: `src/data/seoManifest.json` — замените `"siteUrl": "https://ledgerscrub.app"` на ваш реальный домен и пересоберите проект (`npm run build`).
+3. **Домен для SEO (`canonical`, `sitemap.xml`, `robots.txt`):**
+   - В настройках хостинга задайте переменную `SITE_URL=https://ваш-домен.pages.dev` (или замените `siteUrl` в `src/data/seoManifest.json`) — при `npm run build` скрипт `scripts/generate-seo-assets.mjs` автоматически подставит ваш реальный адрес в `sitemap.xml`, `robots.txt` и `canonical`.
 
 ---
 

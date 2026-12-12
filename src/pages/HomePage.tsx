@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, FileSpreadsheet, Lock, ShieldCheck, Zap } from 'lucide-react';
+import { ComparisonSection } from '../components/ComparisonSection';
 import { FaqSection } from '../components/FaqSection';
 import { PricingSection } from '../components/PricingSection';
 import { SeoHead } from '../components/SeoHead';
@@ -156,6 +157,8 @@ export function HomePage({ entitlement, onOpenUpgrade }: HomePageProps) {
             ))}
           </div>
         </section>
+
+        <ComparisonSection />
 
         <PricingSection entitlement={entitlement} onOpenUpgrade={() => onOpenUpgrade()} />
 

@@ -67,6 +67,7 @@ export function App() {
           onClose={() => setUpgradeOpen(false)}
           entitlement={entitlement}
           onToggleDemoPro={handleToggleDemoPro}
+          onLicenseActivated={(nextState) => setEntitlement(nextState)}
           triggerReason={upgradeReason}
         />
       </div>
