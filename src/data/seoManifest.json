@@ -63,7 +63,7 @@
         },
         {
           "q": "Can I clean multi-month Wise statements together?",
-          "a": "Yes. Pro supports dropping multiple monthly Wise CSVs and automatically deduplicating overlapping border dates."
+          "a": "Yes. Drop multiple monthly Wise CSVs at once to merge them chronologically and automatically deduplicate overlapping border dates."
         },
         {
           "q": "Does LedgerScrub work for EUR, GBP, and USD Wise balances?",
@@ -94,7 +94,7 @@
         },
         {
           "q": "Can I separate PayPal fees for accurate expense tracking?",
-          "a": "Yes. Turn on Split Processor Fees (Pro) to generate a matching negative fee line for every PayPal fee."
+          "a": "Yes. Turn on Split Processor Fees to generate a matching negative fee line for every PayPal fee."
         },
         {
           "q": "Are Pending authorizations filtered out?",
@@ -102,7 +102,7 @@
         },
         {
           "q": "Should I use QuickBooks 3-Column or 4-Column?",
-          "a": "QuickBooks Online supports both. Choose 3-Col for a single signed Amount column, or 4-Col (Pro) if your bookkeeper prefers separate Credit and Debit columns."
+          "a": "QuickBooks Online supports both. Choose 3-Col for a single signed Amount column, or 4-Col if your bookkeeper prefers separate Credit and Debit columns."
         }
       ],
       "relatedSlugs": ["stripe-to-quickbooks", "square-to-quickbooks", "revolut-to-quickbooks"]
@@ -242,7 +242,7 @@
         },
         {
           "q": "Does this work for multiple Square locations?",
-          "a": "Yes. Pro allows merging multiple location CSVs into one clean export."
+          "a": "Yes. You can merge multiple location CSVs into one clean export."
         }
       ],
       "relatedSlugs": ["stripe-to-quickbooks", "paypal-to-quickbooks", "shopify-payouts-to-xero"]
@@ -269,7 +269,7 @@
         },
         {
           "q": "Can I merge two overlapping Chase monthly exports?",
-          "a": "Yes. Drop both monthly CSVs (Pro) and Remove Duplicates automatically eliminates overlapping border transactions."
+          "a": "Yes. Drop both monthly CSVs at once and Remove Duplicates automatically eliminates overlapping border transactions."
         },
         {
           "q": "What if Chase signs appear flipped?",
@@ -328,7 +328,7 @@
       "targetFormat": "quickbooks-3col",
       "datePreference": "auto",
       "importSteps": [
-        "Click Load Realistic Example to inspect two overlapping monthly Chase CSV statements, or drop multiple CSV files (Pro).",
+        "Click Load Realistic Example to inspect two overlapping monthly Chase CSV statements, or drop multiple CSV files of your own.",
         "Verify the Duplicates Caught KPI and inspect flagged rows under the Duplicates tab.",
         "Download one merged, deduplicated CSV sorted chronologically for QuickBooks, Xero, or Wave."
       ],
@@ -362,12 +362,7 @@
     {
       "slug": "terms",
       "title": "Terms of Service | LedgerScrub",
-      "metaDescription": "Terms of Service for using LedgerScrub client-side CSV cleaning and accounting formatting tools."
-    },
-    {
-      "slug": "refund-policy",
-      "title": "14-Day Refund Policy | LedgerScrub",
-      "metaDescription": "Simple 14-day no-questions-asked refund policy for LedgerScrub Pro one-time lifetime passes."
+      "metaDescription": "Terms of Service for using LedgerScrub free client-side CSV cleaning and accounting formatting tools."
     }
   ]
 }

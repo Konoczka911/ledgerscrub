@@ -19,19 +19,19 @@ const OPTIONS: TransformOptions = {
 };
 
 describe('exporters', () => {
-  it('enforces FREE_ROW_LIMIT truncation and QuickBooks 3-Col format', () => {
+  it('exports all rows in QuickBooks 3-Col format without truncation', () => {
     const processed = processCsvFiles(SAMPLE_PRESETS['stripe-balance'].files, {
       ...OPTIONS,
       splitFees: false,
     });
-    const out = exportTransactions(processed, 'quickbooks-3col', { maxRows: 25 });
+    const out = exportTransactions(processed, 'quickbooks-3col');
     expect(out.totalRows).toBe(30);
-    expect(out.exportedRows).toBe(25);
-    expect(out.truncated).toBe(true);
+    expect(out.exportedRows).toBe(30);
+    expect(out.truncated).toBe(false);
 
     const parsed = parseCsv(out.csv, ',');
     expect(parsed.headers).toEqual(['Date', 'Description', 'Amount']);
-    expect(parsed.rows).toHaveLength(25);
+    expect(parsed.rows).toHaveLength(30);
     expect(parsed.rows[0][0]).toMatch(/^\d{2}\/\d{2}\/\d{4}$/);
   });
 

@@ -15,7 +15,6 @@ export interface FormatSpec {
   id: ExportFormatId;
   name: string;
   shortLabel: string;
-  tier: 'free' | 'pro';
   description: string;
 }
 
@@ -24,35 +23,30 @@ export const EXPORT_FORMATS: FormatSpec[] = [
     id: 'quickbooks-3col',
     name: 'QuickBooks Online (3-Col)',
     shortLabel: 'QB 3-Col',
-    tier: 'free',
     description: 'Date (MM/DD/YYYY), Description, signed Amount',
   },
   {
     id: 'clean-iso',
     name: 'Clean ISO Ledger CSV',
     shortLabel: 'Clean ISO',
-    tier: 'free',
     description: 'ISO Date, Payee, Description, Category, Reference, Currency, Amount',
   },
   {
     id: 'xero-bank',
     name: 'Xero Bank Statement CSV',
     shortLabel: 'Xero Bank',
-    tier: 'pro',
     description: 'Exact *Date, *Amount, Payee, Description, Reference, Check Number',
   },
   {
     id: 'quickbooks-4col',
     name: 'QuickBooks Online (4-Col)',
     shortLabel: 'QB 4-Col',
-    tier: 'pro',
     description: 'Date (MM/DD/YYYY), Description, Credit, Debit',
   },
   {
     id: 'wave',
     name: 'Wave Accounting CSV',
     shortLabel: 'Wave CSV',
-    tier: 'pro',
     description: 'Date (YYYY-MM-DD), Description, Amount, Category',
   },
 ];

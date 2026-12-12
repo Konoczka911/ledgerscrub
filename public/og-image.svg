@@ -13,6 +13,6 @@
   <text x="374" y="452" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="16" font-weight="600">AUTO-FIXES</text>
   <text x="374" y="478" fill="#F8FAFC" font-family="monospace" font-size="20" font-weight="700">1.234,56 € · Fees</text>
   <rect x="634" y="420" width="240" height="72" rx="14" fill="#0F172A" stroke="#334155" stroke-width="1.5" />
-  <text x="658" y="452" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="16" font-weight="600">PRICING</text>
-  <text x="658" y="478" fill="#34D399" font-family="monospace" font-size="20" font-weight="700">$19 One-Time</text>
+  <text x="658" y="452" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="16" font-weight="600">ACCESS</text>
+  <text x="658" y="478" fill="#34D399" font-family="monospace" font-size="20" font-weight="700">100% Free</text>
 </svg>

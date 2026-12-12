@@ -51,11 +51,6 @@ export function Footer() {
                   Terms of Service
                 </Link>
               </li>
-              <li>
-                <Link to="/refund-policy" className="hover:text-slate-900 hover:underline">
-                  14-Day Refund Policy
-                </Link>
-              </li>
             </ul>
           </div>
         </div>

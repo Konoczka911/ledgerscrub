@@ -2,16 +2,9 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, FileSpreadsheet, Lock, ShieldCheck, Zap } from 'lucide-react';
 import { ComparisonSection } from '../components/ComparisonSection';
 import { FaqSection } from '../components/FaqSection';
-import { PricingSection } from '../components/PricingSection';
 import { SeoHead } from '../components/SeoHead';
 import { Workbench } from '../components/Workbench';
 import { CONVERTERS } from '../data/converters';
-import type { EntitlementState } from '../lib/entitlements';
-
-interface HomePageProps {
-  entitlement: EntitlementState;
-  onOpenUpgrade: (reason?: string) => void;
-}
 
 const HOME_FAQS = [
   {
@@ -24,15 +17,15 @@ const HOME_FAQS = [
   },
   {
     q: 'How does processor fee splitting work?',
-    a: 'When your Stripe, PayPal, Shopify, or Square CSV includes a Fee column, enabling Split Processor Fees (Pro) generates a paired negative expense transaction for each non-zero fee so gross income minus fees equals your exact net payout.',
+    a: 'When your Stripe, PayPal, Shopify, or Square CSV includes a Fee column, enabling Split Processor Fees generates a paired negative expense transaction for each non-zero fee so gross income minus fees equals your exact net payout.',
   },
   {
-    q: 'Why charge $19 one-time instead of a monthly subscription?',
-    a: 'Because everything runs locally in your browser without server storage or expensive bank APIs, we pass those zero hosting costs to you as a simple one-time pass.',
+    q: 'Is LedgerScrub completely free with no row limits?',
+    a: 'Yes. Everything runs directly inside your browser with zero server cost, so all accounting formats, multi-file merges, fee splitting, and exports are completely free with no row caps.',
   },
 ];
 
-export function HomePage({ entitlement, onOpenUpgrade }: HomePageProps) {
+export function HomePage() {
   return (
     <>
       <SeoHead
@@ -77,7 +70,7 @@ export function HomePage({ entitlement, onOpenUpgrade }: HomePageProps) {
         </section>
 
         {/* Immediate Working Utility Above the Fold */}
-        <Workbench entitlement={entitlement} onOpenUpgrade={onOpenUpgrade} />
+        <Workbench />
 
         {/* Value Breakdown Strip */}
         <section className="mt-14 grid gap-4 sm:grid-cols-3">
@@ -159,8 +152,6 @@ export function HomePage({ entitlement, onOpenUpgrade }: HomePageProps) {
         </section>
 
         <ComparisonSection />
-
-        <PricingSection entitlement={entitlement} onOpenUpgrade={() => onOpenUpgrade()} />
 
         <FaqSection faqs={HOME_FAQS} />
       </main>

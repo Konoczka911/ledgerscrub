@@ -43,7 +43,9 @@ async function assertNoHorizontalOverflow(page: Page): Promise<void> {
 }
 
 test.describe('LedgerScrub E2E Suite', () => {
-  test('full Free -> Export -> Pro Gate -> Demo Pro -> Xero Export journey', async ({ page }) => {
+  test('full 100% free unlimited workflow: Load -> Search -> QB 3-Col Export -> Xero + Fee Split Export', async ({
+    page,
+  }) => {
     const errors = attachErrorWatchers(page);
 
     await page.goto('/');
@@ -54,54 +56,41 @@ test.describe('LedgerScrub E2E Suite', () => {
     );
     await expect(page.getByTestId('load-example-btn')).toBeVisible();
 
+    // Ensure zero paywall / pricing UI exists
+    await expect(page.getByTestId('free-limit-banner')).toHaveCount(0);
+    await expect(page.getByTestId('demo-pro-toggle')).toHaveCount(0);
+
     // Load 34-row Stripe sample -> 30 clean rows, 2 duplicates caught
     await page.getByTestId('load-example-btn').click();
     await expect(page.getByTestId('detected-profile-badge')).toContainText('Stripe');
     await expect(page.getByTestId('kpi-valid-count')).toHaveText('30');
     await expect(page.getByTestId('kpi-duplicates-count')).toHaveText('2');
-    await expect(page.getByTestId('free-limit-banner')).toBeVisible();
+    await expect(page.getByTestId('free-limit-banner')).toHaveCount(0);
     await assertNoHorizontalOverflow(page);
 
-    // Free live search filtering
+    // Live search filtering
     const searchInput = page.getByTestId('tx-search-input');
     await searchInput.fill('Northwind');
     await expect(page.getByTestId('tx-search-count')).toContainText('1 matching rows');
     await page.getByRole('button', { name: 'Clear search filter' }).click();
 
-    // Free CSV Output tab shows exact QuickBooks 3-Col headers and 25-row notice
+    // CSV Output tab shows exact QuickBooks 3-Col headers
     await page.getByTestId('tab-csv-output').click();
     await expect(page.getByTestId('csv-output-preview')).toContainText('Date,Description,Amount');
     await page.getByTestId('tab-all').click();
 
-    // Free download should export exact QuickBooks 3-Col CSV capped at 25 data rows (26 lines)
-    const freeDownloadPromise = page.waitForEvent('download');
+    // Download exports ALL 30 clean rows (31 lines) with zero limits
+    const qbDownloadPromise = page.waitForEvent('download');
     await page.getByTestId('download-csv-btn').click();
-    const freeDownload = await freeDownloadPromise;
-    const freePath = await freeDownload.path();
-    expect(freePath).toBeTruthy();
-    const freeContent = await fs.readFile(freePath!, 'utf-8');
-    const freeLines = freeContent.trim().split('\n');
-    expect(freeLines[0]).toBe('Date,Description,Amount');
-    expect(freeLines).toHaveLength(26);
+    const qbDownload = await qbDownloadPromise;
+    const qbPath = await qbDownload.path();
+    expect(qbPath).toBeTruthy();
+    const qbContent = await fs.readFile(qbPath!, 'utf-8');
+    const qbLines = qbContent.trim().split('\n');
+    expect(qbLines[0]).toBe('Date,Description,Amount');
+    expect(qbLines).toHaveLength(31);
 
-    // Clicking locked Pro format opens Upgrade Modal; verify Escape closes it cleanly
-    await page.getByTestId('format-btn-xero-bank').click();
-    await expect(page.getByTestId('demo-pro-toggle')).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(page.getByTestId('demo-pro-toggle')).toHaveCount(0);
-
-    // Re-open Upgrade Modal and activate Demo Pro
-    await page.getByTestId('format-btn-xero-bank').click();
-    const demoToggle = page.getByTestId('demo-pro-toggle');
-    await expect(demoToggle).toBeVisible();
-    await demoToggle.click();
-    await expect(demoToggle).toContainText('Demo Pro Active');
-
-    await page.getByRole('button', { name: 'Done' }).click();
-    await expect(page.getByTestId('header-plan-btn')).toContainText('Demo Pro Active');
-    await expect(page.getByTestId('free-limit-banner')).toHaveCount(0);
-
-    // Unlock Xero format and enable fee splitting
+    // Switch directly to Xero format and enable fee splitting with zero paywall
     await page.getByTestId('format-btn-xero-bank').click();
     await page.getByTestId('toggle-splitFees').click();
     await expect(page.getByTestId('kpi-valid-count')).toHaveText('58');
@@ -112,14 +101,14 @@ test.describe('LedgerScrub E2E Suite', () => {
     );
     await page.getByTestId('tab-all').click();
 
-    const proDownloadPromise = page.waitForEvent('download');
+    const xeroDownloadPromise = page.waitForEvent('download');
     await page.getByTestId('download-csv-btn').click();
-    const proDownload = await proDownloadPromise;
-    const proPath = await proDownload.path();
-    const proContent = await fs.readFile(proPath!, 'utf-8');
-    const proLines = proContent.trim().split('\n');
-    expect(proLines[0]).toBe('*Date,*Amount,Payee,Description,Reference,Check Number');
-    expect(proLines).toHaveLength(59); // header + 58 rows
+    const xeroDownload = await xeroDownloadPromise;
+    const xeroPath = await xeroDownload.path();
+    const xeroContent = await fs.readFile(xeroPath!, 'utf-8');
+    const xeroLines = xeroContent.trim().split('\n');
+    expect(xeroLines[0]).toBe('*Date,*Amount,Payee,Description,Reference,Check Number');
+    expect(xeroLines).toHaveLength(59); // header + 58 rows
 
     expect(errors.consoleErrors).toEqual([]);
     expect(errors.pageErrors).toEqual([]);
@@ -195,7 +184,7 @@ test.describe('LedgerScrub E2E Suite', () => {
   test('legal pages, robots.txt, and sitemap.xml respond cleanly', async ({ page, request }) => {
     const errors = attachErrorWatchers(page);
 
-    for (const path of ['/privacy', '/terms', '/refund-policy']) {
+    for (const path of ['/privacy', '/terms']) {
       const res = await page.goto(path);
       expect(res?.status()).toBe(200);
       await assertNoHorizontalOverflow(page);
@@ -212,6 +201,7 @@ test.describe('LedgerScrub E2E Suite', () => {
     expect(sitemapBody).toContain('/converters/stripe-to-quickbooks');
     expect(sitemapBody).toContain('/converters/wise-to-xero');
     expect(sitemapBody).toContain('/converters/merge-bank-csv-statements');
+    expect(sitemapBody).not.toContain('refund-policy');
 
     expect(errors.consoleErrors).toEqual([]);
     expect(errors.pageErrors).toEqual([]);

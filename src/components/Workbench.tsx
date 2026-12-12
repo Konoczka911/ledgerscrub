@@ -9,7 +9,6 @@ import {
   Download,
   FileJson,
   FileSpreadsheet,
-  Lock,
   Plus,
   RotateCcw,
   Search,
@@ -41,12 +40,6 @@ import type {
   TransformOptions,
 } from '../lib/engine/types';
 import {
-  FREE_ROW_LIMIT,
-  canUseFeature,
-  isProFormat,
-  type EntitlementState,
-} from '../lib/entitlements';
-import {
   clearWorkspaceSnapshot,
   loadCustomRules,
   loadSavedPresets,
@@ -57,8 +50,6 @@ import {
 } from '../lib/storage';
 
 interface WorkbenchProps {
-  entitlement: EntitlementState;
-  onOpenUpgrade: (reason?: string) => void;
   initialPresetId?: SamplePresetId;
   initialFormat?: ExportFormatId;
   initialDatePreference?: DateParsePreference;
@@ -105,15 +96,11 @@ function buildDefaultOptions(
 }
 
 export function Workbench({
-  entitlement,
-  onOpenUpgrade,
   initialPresetId = 'stripe-balance',
   initialFormat = 'quickbooks-3col',
   initialDatePreference = 'auto',
   enableAutoSave = true,
 }: WorkbenchProps) {
-  const isPro = canUseFeature(entitlement, 'unlimited_rows');
-
   const [savedRules, setSavedRules] = useState<CategorizationRule[]>(() =>
     loadCustomRules(DEFAULT_CATEGORIZATION_RULES),
   );
@@ -125,13 +112,9 @@ export function Workbench({
   }, [enableAutoSave]);
 
   const [files, setFiles] = useState<RawCsvFile[]>(() => initialSnapshot?.files ?? []);
-  const [format, setFormat] = useState<ExportFormatId>(() => {
-    const candidate = initialSnapshot?.format ?? initialFormat;
-    if (isProFormat(candidate) && !isPro) {
-      return 'quickbooks-3col';
-    }
-    return candidate;
-  });
+  const [format, setFormat] = useState<ExportFormatId>(
+    () => initialSnapshot?.format ?? initialFormat,
+  );
   const [options, setOptions] = useState<TransformOptions>(
     () =>
       initialSnapshot?.options ?? buildDefaultOptions(savedRules, initialDatePreference),
@@ -165,9 +148,9 @@ export function Workbench({
       setFiles([]);
       setMappingOverride({});
       setOptions(buildDefaultOptions(savedRules, initialDatePreference));
-      setFormat(isProFormat(initialFormat) && !isPro ? 'quickbooks-3col' : initialFormat);
+      setFormat(initialFormat);
     }
-  }, [initialPresetId, initialFormat, initialDatePreference, enableAutoSave, isPro, savedRules]);
+  }, [initialPresetId, initialFormat, initialDatePreference, enableAutoSave, savedRules]);
 
   // Persist workspace locally when enabled
   useEffect(() => {
@@ -203,7 +186,7 @@ export function Workbench({
     setFiles([]);
     setMappingOverride({});
     setOptions(buildDefaultOptions(savedRules, initialDatePreference));
-    setFormat(isProFormat(initialFormat) && !isPro ? 'quickbooks-3col' : initialFormat);
+    setFormat(initialFormat);
     setActiveTab('all');
     setStatusNotice('Workspace cleared.');
     if (enableAutoSave) {
@@ -215,9 +198,6 @@ export function Workbench({
     () => processCsvFiles(files, options, mappingOverride),
     [files, options, mappingOverride],
   );
-
-  const effectiveExportFormat: ExportFormatId =
-    isProFormat(format) && !isPro ? 'quickbooks-3col' : format;
 
   const handleLoadExample = (presetId: SamplePresetId = selectedSampleId) => {
     const preset = SAMPLE_PRESETS[presetId];
@@ -244,21 +224,6 @@ export function Workbench({
       });
     }
 
-    if ((incoming.length > 1 || files.length >= 1) && !canUseFeature(entitlement, 'batch_merge')) {
-      if (incoming.length > 1) {
-        onOpenUpgrade(
-          'Merging multiple CSV statements at once is a Pro feature. Activate Demo Pro to test multi-file batch merge & deduplication.',
-        );
-        return;
-      }
-      // Replace single file smoothly in Free mode
-      pushUndo();
-      setFiles(incoming);
-      setMappingOverride({});
-      setStatusNotice(`Loaded ${incoming[0].name} (Free mode replaces single file; Pro merges multiple files).`);
-      return;
-    }
-
     pushUndo();
     setFiles((prev) => [...prev, ...incoming]);
     setMappingOverride({});
@@ -282,11 +247,7 @@ export function Workbench({
       content: trimmed,
       sizeBytes: trimmed.length,
     };
-    if (files.length >= 1 && canUseFeature(entitlement, 'batch_merge')) {
-      setFiles((prev) => [...prev, pastedFile]);
-    } else {
-      setFiles([pastedFile]);
-    }
+    setFiles((prev) => [...prev, pastedFile]);
     setMappingOverride({});
     setPasteText('');
     setShowPasteBox(false);
@@ -299,13 +260,6 @@ export function Workbench({
   };
 
   const handleSelectFormat = (targetFormat: ExportFormatId) => {
-    if (isProFormat(targetFormat) && !canUseFeature(entitlement, 'pro_formats')) {
-      const spec = EXPORT_FORMATS.find((f) => f.id === targetFormat);
-      onOpenUpgrade(
-        `${spec?.name ?? targetFormat} export is unlocked in Pro ($19 one-time). Activate Demo Pro to test this format right now.`,
-      );
-      return;
-    }
     pushUndo();
     setFormat(targetFormat);
   };
@@ -313,38 +267,20 @@ export function Workbench({
   const handleToggleOption = (
     key: 'invertSigns' | 'cleanBankNoise' | 'deduplicate' | 'skipPending' | 'splitFees' | 'autoCategorize',
   ) => {
-    if (key === 'splitFees' && !canUseFeature(entitlement, 'fee_splitting')) {
-      onOpenUpgrade(
-        'Automatic processor fee splitting is a Pro feature. Activate Demo Pro to extract fee expense rows automatically.',
-      );
-      return;
-    }
-    if (key === 'autoCategorize' && !canUseFeature(entitlement, 'auto_categorize')) {
-      onOpenUpgrade(
-        'Custom auto-categorization rules require Pro. Activate Demo Pro to customize and toggle rules.',
-      );
-      return;
-    }
     pushUndo();
     setOptions((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
   const handleDownloadCsv = () => {
     if (result.transactions.length === 0) return;
-    const maxRows = canUseFeature(entitlement, 'unlimited_rows') ? undefined : FREE_ROW_LIMIT;
-    const exported = exportTransactions(result, effectiveExportFormat, { maxRows });
+    const exported = exportTransactions(result, format);
     triggerFileDownload(exported.csv, exported.filename, 'text/csv;charset=utf-8');
-    setStatusNotice(
-      exported.truncated
-        ? `Downloaded ${exported.exportedRows} of ${exported.totalRows} rows (Free tier limit). Activate Demo Pro for all ${exported.totalRows} rows.`
-        : `Downloaded ${exported.filename} (${exported.exportedRows} rows).`,
-    );
+    setStatusNotice(`Downloaded ${exported.filename} (${exported.exportedRows} rows).`);
   };
 
   const handleCopyCsv = async () => {
     if (result.transactions.length === 0) return;
-    const maxRows = canUseFeature(entitlement, 'unlimited_rows') ? undefined : FREE_ROW_LIMIT;
-    const exported = exportTransactions(result, effectiveExportFormat, { maxRows });
+    const exported = exportTransactions(result, format);
     try {
       await navigator.clipboard.writeText(exported.csv);
       setCopiedCsv(true);
@@ -356,12 +292,6 @@ export function Workbench({
 
   const handleDownloadAuditJson = () => {
     if (result.transactions.length === 0) return;
-    if (!canUseFeature(entitlement, 'audit_json')) {
-      onOpenUpgrade(
-        'Reconciliation Audit JSON export is a Pro feature. Activate Demo Pro to download structured audit reports.',
-      );
-      return;
-    }
     const json = exportReconciliationJson(result);
     const filename = `ledgerscrub-audit-${result.detected.profile}-${new Date().toISOString().slice(0, 10)}.json`;
     triggerFileDownload(json, filename, 'application/json;charset=utf-8');
@@ -370,10 +300,6 @@ export function Workbench({
 
   const handleAddRule = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canUseFeature(entitlement, 'auto_categorize')) {
-      onOpenUpgrade('Editing custom categorization rules requires Pro. Activate Demo Pro to customize rules.');
-      return;
-    }
     if (!newRulePattern.trim() || !newRuleCategory.trim()) return;
     const nextRules: CategorizationRule[] = [
       {
@@ -392,10 +318,6 @@ export function Workbench({
   };
 
   const handleDeleteRule = (id: string) => {
-    if (!canUseFeature(entitlement, 'auto_categorize')) {
-      onOpenUpgrade('Editing custom categorization rules requires Pro.');
-      return;
-    }
     const nextRules = options.rules.filter((r) => r.id !== id);
     setSavedRules(nextRules);
     saveCustomRules(nextRules);
@@ -404,16 +326,12 @@ export function Workbench({
 
   const handleSavePreset = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canUseFeature(entitlement, 'saved_presets')) {
-      onOpenUpgrade('Saving reusable mapping & rule presets requires Pro. Activate Demo Pro to test the Preset Vault.');
-      return;
-    }
     if (!newPresetName.trim()) return;
     const nextPreset: SavedPreset = {
       id: `preset-${Date.now()}`,
       name: newPresetName.trim(),
       createdAt: new Date().toISOString(),
-      format: effectiveExportFormat,
+      format,
       options,
       mappingOverride,
     };
@@ -426,7 +344,7 @@ export function Workbench({
 
   const handleLoadPreset = (preset: SavedPreset) => {
     pushUndo();
-    setFormat(isProFormat(preset.format) && !isPro ? 'quickbooks-3col' : preset.format);
+    setFormat(preset.format);
     setOptions(preset.options);
     setMappingOverride(preset.mappingOverride);
     setStatusNotice(`Applied saved preset "${preset.name}".`);
@@ -477,11 +395,8 @@ export function Workbench({
 
   const rawCsvPreview = useMemo(() => {
     if (files.length === 0 || result.transactions.length === 0) return null;
-    const maxRows = isPro ? undefined : FREE_ROW_LIMIT;
-    return exportTransactions(result, effectiveExportFormat, { maxRows });
-  }, [files.length, result, effectiveExportFormat, isPro]);
-
-  const isTruncatedForFree = !isPro && result.transactions.length > FREE_ROW_LIMIT;
+    return exportTransactions(result, format);
+  }, [files.length, result, format]);
 
   return (
     <section
@@ -580,7 +495,7 @@ export function Workbench({
               <p className="text-xs text-slate-600">
                 <Shield className="mr-1 inline h-3.5 w-3.5 text-emerald-600" />
                 Processed 100% locally in browser memory · Supports `,` `;` tab `|` delimiters &amp;
-                multi-file merge {isPro ? '(Unlocked)' : '(Pro)'}
+                multi-file merge
               </p>
             </div>
           </div>
@@ -602,7 +517,7 @@ export function Workbench({
               onClick={() => fileInputRef.current?.click()}
               className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-2xs transition hover:bg-slate-100"
             >
-              Choose CSV File{isPro ? 's' : ''}
+              Choose CSV Files
             </button>
           </div>
         </div>
@@ -681,14 +596,11 @@ export function Workbench({
             <span className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
               1. Target Accounting Format
             </span>
-            <span className="text-xs text-slate-500">
-              {isPro ? 'Pro Active: All 5 formats unlocked' : 'Free includes QB 3-Col & Clean ISO'}
-            </span>
+            <span className="text-xs text-slate-500">All 5 formats included · Unlimited rows</span>
           </div>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
             {EXPORT_FORMATS.map((spec) => {
-              const locked = spec.tier === 'pro' && !isPro;
-              const selected = effectiveExportFormat === spec.id;
+              const selected = format === spec.id;
               return (
                 <button
                   key={spec.id}
@@ -703,20 +615,9 @@ export function Workbench({
                 >
                   <div className="flex w-full items-center justify-between gap-2">
                     <span className="text-sm font-semibold text-slate-900">{spec.shortLabel}</span>
-                    {spec.tier === 'pro' ? (
-                      <span
-                        className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
-                          locked
-                            ? 'bg-amber-100 text-amber-800'
-                            : 'bg-emerald-100 text-emerald-800'
-                        }`}
-                      >
-                        {locked && <Lock className="h-2.5 w-2.5" />}
-                        Pro
-                      </span>
-                    ) : (
-                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 uppercase">
-                        Free
+                    {selected && (
+                      <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 uppercase">
+                        Selected
                       </span>
                     )}
                   </div>
@@ -777,20 +678,14 @@ export function Workbench({
           <div className="mt-3 flex flex-wrap gap-2.5">
             {(
               [
-                { key: 'cleanBankNoise', label: 'Clean Bank Noise', proOnly: false },
-                { key: 'deduplicate', label: 'Remove Duplicates', proOnly: false },
-                { key: 'skipPending', label: 'Skip Pending/Failed', proOnly: false },
-                { key: 'invertSigns', label: 'Invert +/- Signs', proOnly: false },
-                { key: 'splitFees', label: 'Split Processor Fees', proOnly: true },
-                { key: 'autoCategorize', label: 'Auto-Categorize', proOnly: true },
+                { key: 'cleanBankNoise', label: 'Clean Bank Noise' },
+                { key: 'deduplicate', label: 'Remove Duplicates' },
+                { key: 'skipPending', label: 'Skip Pending/Failed' },
+                { key: 'invertSigns', label: 'Invert +/- Signs' },
+                { key: 'splitFees', label: 'Split Processor Fees' },
+                { key: 'autoCategorize', label: 'Auto-Categorize' },
               ] as const
-            ).map(({ key, label, proOnly }) => {
-              const locked =
-                proOnly &&
-                !canUseFeature(
-                  entitlement,
-                  key === 'splitFees' ? 'fee_splitting' : 'auto_categorize',
-                );
+            ).map(({ key, label }) => {
               const checked = options[key];
               return (
                 <button
@@ -799,26 +694,21 @@ export function Workbench({
                   data-testid={`toggle-${key}`}
                   onClick={() => handleToggleOption(key)}
                   className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-                    checked && !locked
+                    checked
                       ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
                       : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
                   }`}
                 >
                   <span
                     className={`flex h-3.5 w-3.5 items-center justify-center rounded border ${
-                      checked && !locked
+                      checked
                         ? 'border-emerald-600 bg-emerald-600 text-white'
                         : 'border-slate-400 bg-white'
                     }`}
                   >
-                    {checked && !locked && <Check className="h-2.5 w-2.5" />}
+                    {checked && <Check className="h-2.5 w-2.5" />}
                   </span>
                   {label}
-                  {proOnly && (
-                    <span className="rounded bg-amber-100 px-1 py-0.2 text-[10px] font-bold text-amber-800 uppercase">
-                      {locked ? 'Pro' : 'Pro ✓'}
-                    </span>
-                  )}
                 </button>
               );
             })}
@@ -1091,31 +981,6 @@ export function Workbench({
               </div>
             </div>
 
-            {/* Free Tier Row Cap Banner */}
-            {isTruncatedForFree && (
-              <div
-                data-testid="free-limit-banner"
-                className="flex flex-col justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 sm:flex-row sm:items-center"
-              >
-                <div className="text-sm text-amber-950">
-                  <strong>Free tier previewing all {result.transactions.length} clean rows:</strong>{' '}
-                  CSV export includes the first <strong>{FREE_ROW_LIMIT}</strong> rows. Activate Demo
-                  Pro to export all {result.transactions.length} rows with zero limits.
-                </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onOpenUpgrade(
-                      `Your dataset has ${result.transactions.length} clean transactions. Free exports up to ${FREE_ROW_LIMIT} rows — activate Demo Pro to export all ${result.transactions.length} rows.`,
-                    )
-                  }
-                  className="shrink-0 rounded-lg bg-amber-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-amber-950"
-                >
-                  Unlock All {result.transactions.length} Rows
-                </button>
-              </div>
-            )}
-
             {/* Preview Filter Tabs + Live Search */}
             <div className="flex flex-col gap-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1214,9 +1079,8 @@ export function Workbench({
               <div className="rounded-xl border border-slate-200 bg-slate-950 p-4 text-slate-100">
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2 text-xs text-slate-300">
                   <span>
-                    Exact {EXPORT_FORMATS.find((f) => f.id === effectiveExportFormat)?.name} payload
-                    ({rawCsvPreview?.exportedRows ?? 0} data rows
-                    {rawCsvPreview?.truncated ? `, capped at Free limit ${FREE_ROW_LIMIT}` : ''})
+                    Exact {EXPORT_FORMATS.find((f) => f.id === format)?.name} payload (
+                    {rawCsvPreview?.exportedRows ?? 0} data rows)
                   </span>
                   <span className="font-mono text-emerald-400">{rawCsvPreview?.filename}</span>
                 </div>
@@ -1266,68 +1130,53 @@ export function Workbench({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 bg-white">
-                    {visibleTransactions.slice(0, 100).map((tx, idx) => {
-                      const excludedByFreeCap = !isPro && activeTab === 'all' && idx >= FREE_ROW_LIMIT;
-                      return (
-                        <tr
-                          key={tx.id}
-                          className={
-                            excludedByFreeCap
-                              ? 'bg-amber-50/40 text-slate-500'
-                              : tx.isFeeSplit
-                                ? 'bg-slate-50/70'
-                                : 'hover:bg-slate-50'
-                          }
-                        >
-                          <td className="px-3 py-2 font-mono whitespace-nowrap text-slate-700">
-                            {tx.isoDate}
-                          </td>
-                          <td className="max-w-xs truncate px-3 py-2 font-medium text-slate-900">
-                            {tx.description}
-                            {tx.isDuplicate && (
-                              <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
-                                Duplicate
-                              </span>
-                            )}
-                            {tx.isFeeSplit && (
-                              <span className="ml-2 rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
-                                Split Fee
-                              </span>
-                            )}
-                            {excludedByFreeCap && (
-                              <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
-                                Pro Row
-                              </span>
-                            )}
-                          </td>
-                          <td className="max-w-[160px] truncate px-3 py-2 text-slate-600">
-                            {tx.payee}
-                          </td>
-                          <td className="px-3 py-2 whitespace-nowrap">
-                            <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
-                              {tx.category}
+                    {visibleTransactions.slice(0, 100).map((tx) => (
+                      <tr
+                        key={tx.id}
+                        className={tx.isFeeSplit ? 'bg-slate-50/70' : 'hover:bg-slate-50'}
+                      >
+                        <td className="px-3 py-2 font-mono whitespace-nowrap text-slate-700">
+                          {tx.isoDate}
+                        </td>
+                        <td className="max-w-xs truncate px-3 py-2 font-medium text-slate-900">
+                          {tx.description}
+                          {tx.isDuplicate && (
+                            <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                              Duplicate
                             </span>
-                          </td>
-                          <td className="px-3 py-2 font-mono whitespace-nowrap text-slate-500">
-                            {tx.reference || '—'}
-                          </td>
-                          <td
-                            className={`px-3 py-2 text-right font-mono font-semibold whitespace-nowrap tabular-nums ${
-                              tx.amountCents >= 0 ? 'text-emerald-700' : 'text-rose-700'
-                            }`}
-                          >
-                            {formatDecimal(tx.amountCents)} {tx.currency}
-                          </td>
-                        </tr>
-                      );
-                    })}
+                          )}
+                          {tx.isFeeSplit && (
+                            <span className="ml-2 rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+                              Split Fee
+                            </span>
+                          )}
+                        </td>
+                        <td className="max-w-[160px] truncate px-3 py-2 text-slate-600">
+                          {tx.payee}
+                        </td>
+                        <td className="px-3 py-2 whitespace-nowrap">
+                          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
+                            {tx.category}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2 font-mono whitespace-nowrap text-slate-500">
+                          {tx.reference || '—'}
+                        </td>
+                        <td
+                          className={`px-3 py-2 text-right font-mono font-semibold whitespace-nowrap tabular-nums ${
+                            tx.amountCents >= 0 ? 'text-emerald-700' : 'text-rose-700'
+                          }`}
+                        >
+                          {formatDecimal(tx.amountCents)} {tx.currency}
+                        </td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
                 {visibleTransactions.length > 100 && (
                   <div className="border-t border-slate-200 bg-slate-50 px-3 py-2 text-center text-xs text-slate-500">
                     Showing first 100 of {visibleTransactions.length} rows in preview table (all{' '}
-                    {isPro ? visibleTransactions.length : Math.min(FREE_ROW_LIMIT, visibleTransactions.length)}{' '}
-                    included on export).
+                    {visibleTransactions.length} included on export).
                   </div>
                 )}
               </div>
@@ -1337,13 +1186,10 @@ export function Workbench({
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-900 p-4 text-white">
               <div>
                 <div className="text-sm font-semibold">
-                  Ready to Export:{' '}
-                  {EXPORT_FORMATS.find((f) => f.id === effectiveExportFormat)?.name}
+                  Ready to Export: {EXPORT_FORMATS.find((f) => f.id === format)?.name}
                 </div>
                 <div className="text-xs text-slate-300">
-                  {isTruncatedForFree
-                    ? `Exporting ${FREE_ROW_LIMIT} of ${result.transactions.length} rows (Free limit)`
-                    : `Exporting all ${result.transactions.length} clean transactions`}
+                  Exporting all {result.transactions.length} clean transactions
                 </div>
               </div>
 
@@ -1365,7 +1211,7 @@ export function Workbench({
                   className="inline-flex items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-slate-700"
                 >
                   <FileJson className="h-4 w-4" />
-                  Audit JSON {!isPro && '(Pro)'}
+                  Audit JSON
                 </button>
 
                 <button

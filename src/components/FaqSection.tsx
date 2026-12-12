@@ -11,15 +11,11 @@ const DEFAULT_FAQS: ConverterFaq[] = [
   },
   {
     q: 'How does processor fee splitting work?',
-    a: 'When your Stripe, PayPal, Shopify, or Square CSV includes a Fee column, enabling Split Processor Fees (Pro) generates a paired negative expense transaction for each non-zero fee so gross income minus fees equals your exact net payout.',
+    a: 'When your Stripe, PayPal, Shopify, or Square CSV includes a Fee column, enabling Split Processor Fees generates a paired negative expense transaction for each non-zero fee so gross income minus fees equals your exact net payout.',
   },
   {
-    q: 'Why charge $19 one-time instead of a monthly subscription?',
-    a: 'Because everything runs locally in your browser without server storage or expensive bank APIs, we pass those zero hosting costs to you as a simple one-time pass.',
-  },
-  {
-    q: 'How can I test all Pro features before buying?',
-    a: 'Click any Pro button or "Free · Unlock Pro" in the header and toggle "Activate Demo Pro (Test Mode)" inside the modal to unlock unlimited exports, Xero/QB 4-Col/Wave formats, fee splitting, and multi-file merge immediately.',
+    q: 'Is LedgerScrub completely free with no row limits?',
+    a: 'Yes. Every format (QuickBooks 3-Col, QuickBooks 4-Col, Xero Bank CSV, Wave, Clean ISO, Audit JSON), multi-file merge, fee splitting, and custom ruleset works 100% free in your browser with zero limits or accounts.',
   },
 ];
 

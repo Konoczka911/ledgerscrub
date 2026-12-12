@@ -1,18 +1,11 @@
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { FaqSection } from '../components/FaqSection';
-import { PricingSection } from '../components/PricingSection';
 import { SeoHead } from '../components/SeoHead';
 import { Workbench } from '../components/Workbench';
 import { CONVERTERS, getConverterBySlug } from '../data/converters';
-import type { EntitlementState } from '../lib/entitlements';
 
-interface ConverterPageProps {
-  entitlement: EntitlementState;
-  onOpenUpgrade: (reason?: string) => void;
-}
-
-export function ConverterPage({ entitlement, onOpenUpgrade }: ConverterPageProps) {
+export function ConverterPage() {
   const { slug } = useParams<{ slug: string }>();
   const converter = getConverterBySlug(slug);
 
@@ -73,8 +66,6 @@ export function ConverterPage({ entitlement, onOpenUpgrade }: ConverterPageProps
 
         <Workbench
           key={converter.slug}
-          entitlement={entitlement}
-          onOpenUpgrade={onOpenUpgrade}
           initialPresetId={converter.samplePresetId}
           initialFormat={converter.targetFormat}
           initialDatePreference={converter.datePreference}
@@ -130,8 +121,6 @@ export function ConverterPage({ entitlement, onOpenUpgrade }: ConverterPageProps
             </div>
           </section>
         )}
-
-        <PricingSection entitlement={entitlement} onOpenUpgrade={() => onOpenUpgrade()} />
 
         <FaqSection faqs={converter.faqs} heading={`${converter.badgeLabel} FAQ`} />
       </main>

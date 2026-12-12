@@ -45,8 +45,8 @@ const ROWS: ComparisonRow[] = [
     serverConverters: false,
   },
   {
-    feature: 'Typical Annual Cost',
-    ledgerScrub: '$19 once',
+    feature: 'Cost',
+    ledgerScrub: 'Free ($0)',
     manualExcel: 'Hours/month',
     syncApps: '$180–$600/yr',
     serverConverters: '$60–$120/yr',
@@ -88,7 +88,7 @@ export function ComparisonSection() {
           Why Bookkeepers Switch to LedgerScrub
         </h2>
         <p className="mt-2 text-sm text-slate-600">
-          Keep full custody of client bank files while eliminating monthly sync subscriptions.
+          Keep full custody of client bank files — completely free and instant in your browser.
         </p>
       </div>
 

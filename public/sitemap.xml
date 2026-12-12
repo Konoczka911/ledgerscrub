@@ -65,9 +65,4 @@
     <changefreq>weekly</changefreq>
     <priority>0.4</priority>
   </url>
-  <url>
-    <loc>https://ledgerscrub.app/refund-policy</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.4</priority>
-  </url>
 </urlset>

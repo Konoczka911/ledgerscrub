@@ -1,16 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Lock, Menu, ShieldCheck, X } from 'lucide-react';
-import type { EntitlementState } from '../lib/entitlements';
+import { CheckCircle2, Menu, ShieldCheck, X } from 'lucide-react';
 
-interface HeaderProps {
-  entitlement: EntitlementState;
-  onOpenUpgrade: () => void;
-}
-
-export function Header({ entitlement, onOpenUpgrade }: HeaderProps) {
+export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const isPro = entitlement.plan === 'pro';
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
@@ -34,39 +27,16 @@ export function Header({ entitlement, onOpenUpgrade }: HeaderProps) {
           <Link to="/#converters" className="hover:text-slate-900">
             Converters
           </Link>
-          <Link to="/#pricing" className="hover:text-slate-900">
-            Pricing
-          </Link>
           <Link to="/#faq" className="hover:text-slate-900">
             FAQ
           </Link>
         </nav>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            data-testid="header-plan-btn"
-            onClick={onOpenUpgrade}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition sm:text-sm ${
-              isPro
-                ? 'border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
-                : 'bg-slate-900 text-white hover:bg-slate-800'
-            }`}
-          >
-            {isPro ? (
-              <>
-                <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                <span>
-                  {entitlement.source === 'license' ? 'Pro Active' : 'Demo Pro Active'}
-                </span>
-              </>
-            ) : (
-              <>
-                <Lock className="h-3.5 w-3.5 text-amber-300" />
-                <span>Free · Unlock Pro</span>
-              </>
-            )}
-          </button>
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 sm:text-sm">
+            <ShieldCheck className="h-4 w-4 text-emerald-600" />
+            <span>100% Free · No Signup</span>
+          </span>
 
           <button
             type="button"
@@ -89,13 +59,6 @@ export function Header({ entitlement, onOpenUpgrade }: HeaderProps) {
               className="rounded-md px-2 py-1.5 hover:bg-slate-100"
             >
               Converters (10 Platforms)
-            </Link>
-            <Link
-              to="/#pricing"
-              onClick={() => setMobileMenuOpen(false)}
-              className="rounded-md px-2 py-1.5 hover:bg-slate-100"
-            >
-              Pricing ($19 One-Time)
             </Link>
             <Link
               to="/#faq"

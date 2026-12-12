@@ -30,7 +30,7 @@ function buildJsonLd(routeMeta) {
       description: routeMeta.metaDescription,
       offers: {
         '@type': 'Offer',
-        price: '19.00',
+        price: '0',
         priceCurrency: 'USD',
       },
     });
